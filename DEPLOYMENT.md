@@ -39,7 +39,7 @@ Docker README for that free static deployment.
   https://justin1540.github.io/final_project_IS445/
 - Verified public article:
   https://justin1540.github.io/final_project_IS445/projects/student-performance/
-- Source commit: `1216fca0c9fb21d57eb1042c4faa5e68e4b72fcd`.
+- Initial source commit: `1216fca0c9fb21d57eb1042c4faa5e68e4b72fcd`.
 - The actual Jekyll 4.4.1 build completed successfully in Ruby 3.3.
 - Public browser verification passed for all three charts, eight selection
   scenarios (including combined filters), both template buttons, and phone-width
@@ -74,6 +74,19 @@ The included workflow builds the Jekyll collection and deploys the resulting
 `_site` directory.
 
 ## Local checks
+
+The accessibility update is published at GitHub source commit
+`025bc37d444b63e8c2c52d766517c42a63563c16`. Its successful Pages workflow is
+https://github.com/justin1540/final_project_IS445/actions/runs/47696226338
+The public homepage passed ten keyboard/mouse/filter/resize scenarios, semantic
+table checks, all eight MAIDR mean-value announcements, audio opt-in, keyboard
+exit, and mobile layout checks. The public Hugging Face edition passed keyboard
+selection/reset, live summary and frequency-table consistency, embedded MAIDR
+values, muted-by-default audio, and mobile checks. The conventional local
+Streamlit edition also passed nine mouse/filter/offline scenarios.
+
+VoiceOver listening, perceptual audio quality and physical braille hardware were
+not tested; these checks do not establish full WCAG conformance.
 
 The analysis notebook ran from a fresh kernel with no errors. Strict JSON parsing
 was checked for all three chart specs. The local Streamlit browser test exercised
