@@ -35,6 +35,8 @@ Docker README for that free static deployment.
 ## Jekyll: published on GitHub Pages
 
 - Target repository: https://github.com/justin1540/final_project_IS445
+- Homepage displays the complete article and all three charts directly:
+  https://justin1540.github.io/final_project_IS445/
 - Verified public article:
   https://justin1540.github.io/final_project_IS445/projects/student-performance/
 - Source commit: `1216fca0c9fb21d57eb1042c4faa5e68e4b72fcd`.
