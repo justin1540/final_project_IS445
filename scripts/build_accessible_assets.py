@@ -50,7 +50,9 @@ for key, chart in charts.items():
     html = chart.to_html(inline=True, embed_options={'renderer':'svg','actions':False})
     needle = "vegaEmbed('#vis', spec, embedOpt).catch(console.error);"
     assert needle in html
-    html = html.replace(needle,responsive).replace('</head>',f'<style>{style}\n{css}</style>\n<script>{helper}</script>\n</head>')
+    # Insert at the document's first opening head. Bundled Vega code also
+    # contains HTML closing-head strings; replacing those would corrupt it.
+    html = html.replace(needle,responsive).replace('<head>',f'<head>\n<style>{style}\n{css}</style>\n<script>{helper}</script>',1)
     (ROOT / f'assets/charts/{key}.html').write_text(html)
 
 import maidr
