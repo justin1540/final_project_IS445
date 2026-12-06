@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <title>{{ page.name | default: site.title | escape }}</title>
   <link rel="stylesheet" href="{{ '/assets/css/article.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/chart-accessibility.css' | relative_url }}">
   {% for js in page.custom_js %}<script defer src="{{ '/assets/js/' | relative_url }}{{ js }}.js"></script>{% endfor %}
 </head>
 <body><main>{{ content }}</main><footer>Student Performance · A data story by Yiwen Tu</footer></body>

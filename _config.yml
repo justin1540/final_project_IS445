@@ -30,6 +30,7 @@ exclude:
   - app.py
   - story_charts.py
   - requirements.txt
+  - requirements-a11y.txt
   - Dockerfile
   - TEMPLATE_LICENSE.md
   - story_content.json

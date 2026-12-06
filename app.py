@@ -32,16 +32,22 @@ st.divider()
 st.markdown(CONTENT['intro'])
 st.header(CONTENT['main_heading'])
 st.markdown(CONTENT['main_intro'])
-chart_frame(ROOT / 'assets/charts/main.html', 865,
+chart_frame(ROOT / 'assets/charts/main.html', 1240,
             'Interactive study-time averages linked to a final-grade histogram; select bars and compare past-failure groups.')
 st.caption(CONTENT['main_caption'])
 st.markdown(CONTENT['after_main'])
 
-for section, chart_key, height in [('starting', 'starting', 480), ('subjects', 'subjects', 450)]:
+for section, chart_key, height in [('starting', 'starting', 700), ('subjects', 'subjects', 700)]:
     st.header(CONTENT[f'{section}_heading'])
     st.markdown(CONTENT[f'{section}_intro'])
     chart_frame(ROOT / f'assets/charts/{chart_key}.html', height, CONTENT[f'{section}_heading'])
     st.caption(CONTENT[f'{section}_caption'])
+    if section == 'starting':
+        with st.expander('Explore this chart by keyboard and sound (MAIDR)', expanded=False):
+            st.markdown('This is the same first-period and final-grade comparison. Tab to the chart and use the arrow keys to explore values. Press **T** for text, **S** for optional sound, and **R** for screen-reader review. Press **Ctrl + /** (Mac: **Command + /**) for help. To hear tones, first check Allow chart sound inside the explorer; S then toggles MAIDR tones. Audio is off by default.')
+            chart_frame(ROOT / 'assets/charts/starting-accessible.html', 700,
+                        'MAIDR keyboard, text, sound, and braille exploration of first-period and final mathematics grades.')
+            st.markdown('[About MAIDR and its controls](https://maidr.ai/docs/CONTROLS.html)')
     st.markdown(f"[Chart code]({CONTENT['code_url']}) · [Analysis notebook]({CONTENT['notebook_url']})")
 
 st.header(CONTENT['ending_heading'])

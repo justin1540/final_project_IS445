@@ -43,6 +43,32 @@ bundle exec jekyll serve
 
 The article path is `/final_project_IS445/projects/student-performance/`.
 The included workflow builds Jekyll and deploys to GitHub Pages on pushes to main.
+
+## Accessibility
+
+Both editions include native study-time checkboxes, a reset button, a written
+selection summary announced through a polite live region, and expandable semantic
+data tables. Keyboard and mouse selections share the same chart state; resizing
+preserves filters. Selected bars have a thick outline, and contextual series are
+identified in text and tables as well as by color. Important bar colors meet a
+3:1 contrast target against white.
+
+The first contextual chart also includes an embedded MAIDR explorer. It receives
+eight precomputed group means, so the values it announces match the visible bars.
+The chart-audio permission checkbox is off by default. When enabled, MAIDR's S
+key toggles tones; text, keyboard, review and braille features are also available.
+The explorer remains within the article page.
+
+To regenerate all assets, install `requirements-a11y.txt` and run
+`python scripts/build_accessible_assets.py`. MAIDR is a build-time dependency;
+the published Stlite edition loads the generated HTML. MAIDR's Altair adapter
+loads versioned JavaScript from jsDelivr, requiring an Internet connection.
+
+Guidance: [IS445 Lecture 26](https://uiuc-ischool-dataviz.github.io/fall2026-acg-acu/week14/lecture26.html)
+and [MAIDR](https://py.maidr.ai/), developed by the (x)Ability Design Lab at UIUC.
+Browser tests check keyboard filters, matching chart/text/table values, empty
+selections, mobile layout, and MAIDR exploration. Physical braille hardware and
+VoiceOver listening have not been verified; this is not a full WCAG certification.
 See `DEPLOYMENT.md` for the exact expected URLs and account settings.
 
 ## Sources and notices

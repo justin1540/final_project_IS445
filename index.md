@@ -27,7 +27,7 @@ It is an appealing idea: spend more time studying and your grades will rise. In 
 
 ## Explore the pattern, then look inside the groups
 
-Each bar below is an average for a reported study-time band, not a prediction for an individual student. Click a bar to see the actual spread of final grades underneath; Shift-click combines groups, and a double-click resets the selection. Use the comparison menu to look separately at students with and without recorded past failures. Hover over a bar for its sample size. The highest study-time band has just 27 students in the full sample, so a few records can noticeably change its average.
+Each bar below is an average for a reported study-time band, not a prediction for an individual student. Use the study-time checkboxes with Tab and Space, or click a bar; Shift-click combines groups. A thick border marks each selected group. Double-click restores all study-time groups, and Reset all filters also resets the comparison menu. The menu compares students with and without recorded past failures. A written summary, grade histogram, and expandable data tables update with your choices. The highest study-time band has just 27 students in the full sample, so a few records can noticeably change its average.
 
 <vegachart schema-url="{{ site.baseurl }}/assets/json/main.json" aria-label="Interactive study-time averages and selected grade distribution"></vegachart>
 
@@ -42,6 +42,13 @@ The groups with more reported study time also had higher grades in the first per
 <vegachart schema-url="{{ site.baseurl }}/assets/json/starting.json" aria-label="The difference was visible earlier in the course"></vegachart>
 
 <p class="caption">Contextual visualization 1. Created by Yiwen Tu from the mathematics table in UCI Student Performance. Each pair compares group averages for the same students' first-period and final grades. Reproducible code and notebook are linked below.</p>
+
+<details class="maidr-explorer">
+<summary>Explore this chart by keyboard and sound (MAIDR)</summary>
+<p>This is the same first-period and final-grade comparison. Tab to the chart and use the arrow keys to explore values. Press <strong>T</strong> for text, <strong>S</strong> for optional sound, and <strong>R</strong> for screen-reader review. Press <strong>Ctrl + /</strong> (Mac: <strong>Command + /</strong>) for help. To hear tones, first check Allow chart sound inside the explorer; S then toggles MAIDR tones. Audio is off by default.</p>
+<iframe class="maidr-frame" src="{{ site.baseurl }}/assets/charts/starting-accessible.html" title="MAIDR exploration of first-period and final mathematics grades" loading="lazy"></iframe>
+<p><a href="https://maidr.ai/docs/CONTROLS.html">About MAIDR and its controls</a>. The written summary and data table remain available above.</p>
+</details>
 
 <p class="chart-links"><a href="https://github.com/justin1540/final_project_IS445/blob/main/story_charts.py">Chart code</a> · <a href="https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/student_performance_part3.ipynb">Analysis notebook</a></p>
 
