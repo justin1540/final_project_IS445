@@ -1,0 +1,20 @@
+Dataset: Student Performance
+Creator: Paulo Cortez
+Source: UCI Machine Learning Repository
+Dataset DOI: https://doi.org/10.24432/C5TG7T
+Dataset page: https://archive.ics.uci.edu/dataset/320/student+performance
+Download: https://archive.ics.uci.edu/static/public/320/student+performance.zip
+Downloaded: November 19, 2026
+License listed by UCI: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License link: https://creativecommons.org/licenses/by/4.0/
+
+The data/ files are unchanged extracted copies from nested student.zip.
+Changes: the notebook parses, summarizes, and plots the mathematics table.
+
+Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning
+Repository. https://doi.org/10.24432/C5TG7T.
+
+Associated paper:
+Cortez, P., and Silva, A. (2008). Using data mining to predict secondary
+school student performance. Proceedings of the 5th Annual Future
+Business Technology Conference.

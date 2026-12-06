@@ -1,0 +1,38 @@
+title: Student Performance | Yiwen Tu
+description: A public data story about study time and course grades.
+url: https://justin1540.github.io
+baseurl: /final_project_IS445
+repository: justin1540/final_project_IS445
+author:
+  name: Yiwen Tu
+branch: main
+markdown: kramdown
+kramdown:
+  input: GFM
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+defaults:
+  - scope:
+      path: ""
+      type: projects
+    values:
+      layout: page
+exclude:
+  - README.md
+  - DEPLOYMENT.md
+  - RUBRIC_CHECKLIST.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - python_notebooks
+  - app.py
+  - story_charts.py
+  - requirements.txt
+  - Dockerfile
+  - TEMPLATE_LICENSE.md
+  - story_content.json
+  - scripts
+  - huggingface_static
+  - build
