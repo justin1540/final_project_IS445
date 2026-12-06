@@ -32,30 +32,29 @@ Upload the **contents** of `build/huggingface-static` into a static Space. Its
 README selects `sdk: static` and `app_file: index.html`. Do not use the root
 Docker README for that free static deployment.
 
-## Jekyll: source published to GitHub; Pages setup
+## Jekyll: published on GitHub Pages
 
 - Target repository: https://github.com/justin1540/final_project_IS445
-- Article address after a successful Pages deployment:
+- Verified public article:
   https://justin1540.github.io/final_project_IS445/projects/student-performance/
 - Source commit: `1216fca0c9fb21d57eb1042c4faa5e68e4b72fcd`.
 - The actual Jekyll 4.4.1 build completed successfully in Ruby 3.3.
-- Browser verification passed for all three charts, the live filter, the two
-  template buttons, and phone-width layout.
+- Public browser verification passed for all three charts, eight selection
+  scenarios (including combined filters), both template buttons, and phone-width
+  layout with no horizontal overflow.
+- Build and deployment both succeeded in workflow run
+  https://github.com/justin1540/final_project_IS445/actions/runs/47631956414
 - The article is `_projects/student-performance.md`, with course-format front
   matter, the required `custom_js` entries, and The Data / The Analysis buttons.
 - The Analysis points to a GitHub-rendered notebook (`/blob/main/...ipynb`),
   not a local notebook or raw download. Notebook, data, and chart-code links have
   been checked and return HTTP 200.
 
-The updated GitHub connection successfully published all project files. The first
-Pages workflow stopped at automatic site enablement with `Resource not accessible
-by integration`: the workflow token cannot perform the repository owner's initial
-Pages activation. This is separate from repository write permission.
-
-One-time owner setup: open repository Settings > Pages and select **GitHub
-Actions** under Build and deployment > Source. Then rerun the failed Pages
-workflow. Later pushes can build and deploy automatically. Check for a successful
-workflow and open the article address above before submitting the Jekyll URL.
+The GitHub connection published all project files. The repository owner enabled
+GitHub Actions as the Pages source, resolving the initial enablement failure.
+The retried workflow successfully built and deployed the public article; its
+HTTP 200 response and chart interactions were then verified. Future pushes can
+build and deploy automatically.
 
 For future updates, clone the existing repository with an account that has
 repository and workflow write permission, then copy the edited files into it:
