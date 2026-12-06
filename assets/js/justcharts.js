@@ -29,7 +29,8 @@
   function selectBands(container, chosen) {
     const view = container.chartView;
     const records = chosen.map(band => ({...container._studyTemplate, values: [band]}));
-    return view.change('study_group_store', vega.changeset().remove(() => true).insert(records)).runAsync();
+    // Use the View API: Altair's inline bundles do not expose global vega.
+    return view.data('study_group_store', records).runAsync();
   }
   window.mountStudentAccessibility = (container, spec, view) => {
     const meta = spec.usermeta?.accessibility;
@@ -110,7 +111,10 @@
     ui.reset.onclick = () => { view.signal('history', 'All students'); selectBands(container, meta.order); };
     view.addDataListener('study_group_store', update);
     view.addSignalListener('history', update);
-    view.addEventListener('dblclick', () => setTimeout(() => selectBands(container, meta.order), 0));
+    if (ui.doubleClickHandler) container.removeEventListener('dblclick', ui.doubleClickHandler, true);
+    // Capture the native event consistently across bundled Vega versions.
+    ui.doubleClickHandler = () => setTimeout(() => selectBands(container, meta.order), 0);
+    container.addEventListener('dblclick', ui.doubleClickHandler, true);
     if (container._savedFilters) {
       view.signal('history', container._savedFilters.history);
       selectBands(container, container._savedFilters.chosen).then(update);
