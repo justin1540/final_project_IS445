@@ -2,7 +2,7 @@
 name: "Meet the Squirrels of Central Park"
 tools: [Python, HTML, vega-lite, Altair]
 image: assets/pngs/map.png
-description: "Explore 3,023 squirrel sightings through a linked park map, behavior comparisons, and morning/afternoon observations."
+description: "Explore 3,023 squirrel sightings through an interactive park map, behavior comparisons, and morning/afternoon observations."
 author: Yiwen Tu
 custom_js:
   - vega.min
@@ -17,7 +17,7 @@ custom_js:
 <p class="byline">By Yiwen Tu · 2018 census observations</p>
 <nav class="article-nav" aria-label="Article sections"><a href="#explore">Explore the park</a><a href="#behavior-section">Behaviors</a><a href="#session-section">Morning & afternoon</a><a href="#methods">Methods & sources</a></nav>
 
-In October 2018, volunteers recorded 3,023 squirrel sightings across Central Park. Explore where different fur colors were observed, what squirrels were doing, and how their recorded responses to people varied between morning and late afternoon. Choose a fur color, adjust the grid size, and select cells on the map to compare their records with the full census. Each count represents a sighting recorded during the survey.
+In October 2018, volunteers recorded 3,023 squirrel sightings across Central Park. Explore where different fur colors were observed, what squirrels were doing, and how their recorded responses to people varied between morning and late afternoon. Choose a fur color, adjust the grid size, and select map cells to read observation records. Each contextual chart has its own filters. Each count represents a sighting recorded during the survey.
 
 {% include squirrel_explorer.html %}
 

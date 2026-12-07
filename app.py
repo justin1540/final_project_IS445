@@ -13,7 +13,7 @@ st.divider()
 st.markdown(C['intro'])
 path = ROOT / 'assets/charts/explorer.html'
 if hasattr(st, 'iframe'):
-    st.iframe(path, height=3400, width='stretch', alt='Central Park squirrel grid heatmap, independently filtered behavior comparison and map-linked morning/afternoon response chart, with keyboard filters, text and tables.')
+    st.iframe(path, height=3400, width='stretch', alt='Central Park squirrel grid heatmap, independently filtered behavior and morning/afternoon response charts, with keyboard filters, text and tables.')
 else:
     from streamlit.components.v1 import html
     html(path.read_text(), height=3400, scrolling=True)

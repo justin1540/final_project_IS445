@@ -159,12 +159,12 @@ def heatmap_chart(data, boundary, size=100, fur='all', width=600, height=740):
     _,aligned_boundary,_ = park_aligned_coordinates(data,boundary)
     outline = alt.Chart(pd.DataFrame(aligned_boundary)).mark_line(fill='#f4f7f3', stroke='#718d7a', strokeWidth=1.3).encode(
         x=alt.X('map_x:Q', axis=None, scale=sx), y=alt.Y('map_y:Q', axis=None, scale=sy), detail='ring:N', order='order:Q')
-    palettes = {'all':['#eef5ef','#20634b'], 'Gray':['#eef2f4','#53656a'],
-                'Cinnamon':['#fcf0e3','#a04b24'], 'Black':['#f0f1f2','#252b31'], 'Not recorded':['#f1eaf7','#6c4b92']}
-    tiles = alt.Chart(cells).mark_rect(stroke='#d0dad3', strokeWidth=.55, cornerRadius=1).encode(
+    palettes = {'all':['#f4faf5','#064b2f'], 'Gray':['#f5f7f9','#24313d'],
+                'Cinnamon':['#fff6e9','#873509'], 'Black':['#f4f5f6','#080b10'], 'Not recorded':['#f8f3fc','#4b1d74']}
+    tiles = alt.Chart(cells).mark_rect(stroke='#ffffff', strokeWidth=.9, cornerRadius=1).encode(
         x=alt.X('x0:Q', axis=None, scale=sx), x2='x1:Q',
         y=alt.Y('y0:Q', axis=None, scale=sy), y2='y1:Q',
-        color=alt.Color('count:Q', title='Records per cell', scale=alt.Scale(domain=[0,max(1,int(cells['count'].max()))],range=palettes[fur]),
+        color=alt.Color('count:Q', title='Records per cell', scale=alt.Scale(type='sqrt',domain=[0,max(1,int(cells['count'].max()))],range=palettes[fur],interpolate='lab',clamp=True),
                         legend=alt.Legend(orient='bottom',direction='horizontal',gradientLength=260,format='d')),
         tooltip=['cell_label:N',alt.Tooltip('count:Q',title='Matching records')])
     return (outline + tiles).properties(width=width,height=height,title=f'Central Park sightings · approximately {size} m grid')

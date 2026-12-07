@@ -2,7 +2,7 @@
 
 **Author: Yiwen Tu · IS445 Final Project**
 
-Explore 3,023 Central Park squirrel sightings through a linked grid heatmap, behavior comparison and morning/afternoon response chart. This project replaces the former dataset in this same repository. Previous work remains in Git history.
+Explore 3,023 Central Park squirrel sightings through an interactive grid heatmap, behavior comparison and morning/afternoon response chart. This project replaces the former dataset in this same repository. Previous work remains in Git history.
 
 - Website: https://justin1540.github.io/final_project_IS445/
 - Course project route: https://justin1540.github.io/final_project_IS445/projects/central-park-squirrels/
@@ -41,12 +41,13 @@ The article lives in `_projects/central-park-squirrels.md`, with course-template
 ## Interactions and access
 
 - Select one fur color (or the combined overview), then filter session, behavior, date, age or location.
-- Use the 50–250 m grid-size slider; darker cells have more matching sighting records. The count legend rescales with filters and resolution.
+- Use the 50–250 m grid-size slider; darker cells have more matching sighting records. The count legend rescales with filters and resolution. A square-root color scale and darker palette endpoints distinguish lower counts, while white cell borders separate neighboring tiles.
 - Zoom in/out or use Reset view to restore the view without changing filters or selected records. A vertical slider on the right scrolls the zoomed view; arrow keys and Ctrl/Command + scroll are also supported.
 - Cells with no matching observations use the lightest shade, with no numeric labels inside the map.
 - Accessibility offers opt-in cell tones with a volume control and keyboard replay. Counts map to 220–880 Hz against the current legend, using a two-octave pitch scale; zero counts use the lowest tone. Cell tones default off and are separate from the behavior-rate audio.
-- Click a grid cell or drag across cells; the session-response comparison and record table update together.
+- Click a grid cell or drag across cells to update the observation records, field notes and CSV selection.
 - The behavior comparison has exactly two independent filters: Fur color and Observation session. Its filtered group, table and optional MAIDR navigation are separate from the map; its full-census benchmark remains fixed.
+- The response comparison has its own Fur color filter and always compares AM with PM, independently of the map and behavior chart. It has no time filter or all-day comparison series.
 - Use the grid-cell menu as a keyboard alternative; choose a record to read the same detail card as a map click.
 - Quick explorations, reset, pagination, selected CSV download and explicit empty results are included.
 - Semantic tables, live selection summaries, visible focus, cell counts and a numbered color legend, and a responsive layout supplement the charts.

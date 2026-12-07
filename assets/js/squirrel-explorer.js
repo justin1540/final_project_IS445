@@ -64,7 +64,7 @@
     const xScale={domain:{expr:'map_view_x'},zero:false,nice:false};
     const yScale={domain:{expr:'map_view_y'},zero:false,nice:false};
     const fur=$('#fur-color').value;
-    const palette={all:['#eef5ef','#20634b'],Gray:['#eef2f4','#53656a'],Cinnamon:['#fcf0e3','#a04b24'],Black:['#f0f1f2','#252b31'],'Not recorded':['#f1eaf7','#6c4b92']}[fur];
+    const palette={all:['#f4faf5','#064b2f'],Gray:['#f5f7f9','#24313d'],Cinnamon:['#fff6e9','#873509'],Black:['#f4f5f6','#080b10'],'Not recorded':['#f8f3fc','#4b1d74']}[fur];
     const maxCount=Math.max(1,...cells.map(c=>c.count));
     const legendValues=[...new Set([0,Math.ceil(maxCount/4),Math.ceil(maxCount/2),Math.ceil(3*maxCount/4),maxCount])];
     $('#distance-bar').style.width=`${200/data.grid.ground_factor/unit*zoomLevel}px`;
@@ -79,11 +79,11 @@
           mark:{type:'rect',cornerRadius:1,clip:true},encoding:{
             x:{field:'x0',type:'quantitative',axis:null,scale:xScale},x2:{field:'x1'},
             y:{field:'y0',type:'quantitative',axis:null,scale:yScale},y2:{field:'y1'},
-            color:{field:'count',type:'quantitative',title:'Records per cell',scale:{domain:[0,maxCount],range:palette,clamp:true},
+            color:{field:'count',type:'quantitative',title:'Records per cell',scale:{type:'sqrt',domain:[0,maxCount],range:palette,interpolate:'lab',clamp:true},
               legend:{orient:'bottom',direction:'horizontal',gradientLength:Math.min(300,width-40),gradientThickness:12,values:legendValues,format:'d',titleFontSize:14,labelFontSize:13}},
             opacity:{condition:{test:'datum.active',value:1},value:.22},
-            stroke:{condition:{test:'datum.active && datum.hasSelection',value:'#18332c'},value:'#d0dad3'},
-            strokeWidth:{condition:{test:'datum.active && datum.hasSelection',value:1.4},value:.55},
+            stroke:{condition:{test:'datum.active && datum.hasSelection',value:'#18332c'},value:'#ffffff'},
+            strokeWidth:{condition:{test:'datum.active && datum.hasSelection',value:1.8},value:.9},
             tooltip:[{field:'cell_label',title:'Grid cell'},{field:'count',type:'quantitative',title:'Matching records',format:'d'},
               {field:'cell_size',type:'quantitative',title:'Approximate cell side (m)',format:'d'}]}}
       ],config:common};
@@ -139,9 +139,14 @@
       behavior,group,count:records.reduce((n,row)=>n+Number(row[behavior]),0),n:records.length,rate:rate(records,behavior)
     })));
   }
+  function reactionSelection() {
+    const fur=$('#reaction-fur').value;
+    return rows.filter(row=>fur==='all'||row.color===fur);
+  }
   function reactionRows() {
+    const group=reactionSelection();
     return reactions.flatMap(reaction=>['AM','PM'].map(shift=>{
-      const records=selected.filter(row=>row.shift===shift);
+      const records=group.filter(row=>row.shift===shift);
       return {reaction:label(reaction),shift,count:records.reduce((n,row)=>n+Number(row[reaction]),0),n:records.length,rate:rate(records,reaction)};
     }));
   }
@@ -229,7 +234,7 @@
   }
   function reactionSpec() {
     return {$schema:'https://vega.github.io/schema/vega-lite/v5.json',data:{name:'reaction_rates'},datasets:{reaction_rates:reactionRows()},
-      description:'Recorded responses to people within the selected morning and afternoon observations.',
+      description:'Morning and afternoon rates of recorded responses to people for this chart\'s independently selected fur color.',
       width:Math.max(160,Math.min(680,$('#reaction-chart').clientWidth-85)),height:260,
       mark:{type:'bar',cornerRadiusTopLeft:2,cornerRadiusTopRight:2},encoding:{
         x:{field:'reaction',type:'nominal',sort:reactions.map(label),title:null,axis:{labelAngle:0,labelLimit:160,labelFontSize:innerWidth<450?11:14,labelExpr:"replace(datum.label, ' people', '')"}},
@@ -288,6 +293,12 @@
       return `<tr><th scope="row">${field}</th><td>${n} / ${number(records.length)}</td><td>${pct(rate(records,field))}</td><td>${number(full)} / ${number(rows.length)}</td><td>${pct(full/rows.length)}</td></tr>`;
     }).join('');
   }
+  function renderReactionText() {
+    const records=reactionSelection(),fur=$('#reaction-fur').value;
+    const am=records.filter(row=>row.shift==='AM').length,pm=records.filter(row=>row.shift==='PM').length;
+    $('#reaction-table tbody').innerHTML=reactionRows().map(row=>`<tr><th scope="row">${row.reaction}</th><td>${label(row.shift)}</td><td>${row.count} / ${number(row.n)}</td><td>${pct(row.rate)}</td></tr>`).join('');
+    $('#session-summary').textContent=`${fur==='all'?'All fur colors':fur+' fur'} · Morning n = ${number(am)}; late afternoon n = ${number(pm)}. Shares use each session's records. Responses can overlap; N/A means no records.`;
+  }
   function renderText() {
     viewControls();
     $('#cell-size-value').textContent=`${$('#cell-size').value} m × ${$('#cell-size').value} m`;
@@ -295,10 +306,6 @@
     if(!selected.some(row=>row.id===currentId)) currentId='';
     $('#record-picker').innerHTML='<option value="">Choose a record</option>'+selected.map(row=>`<option value="${escape(row.id)}">${escape(row.id)} · ${row.color}</option>`).join('');
     $('#record-picker').value=currentId;renderRecord();renderRecordsTable();
-    const rr=reactionRows();
-    $('#reaction-table tbody').innerHTML=rr.map(row=>`<tr><th scope="row">${row.reaction}</th><td>${label(row.shift)}</td><td>${row.count} / ${number(row.n)}</td><td>${pct(row.rate)}</td></tr>`).join('');
-    const am=selected.filter(row=>row.shift==='AM').length, pm=selected.filter(row=>row.shift==='PM').length;
-    $('#session-summary').textContent=`Selected denominators: morning n = ${number(am)}; late afternoon n = ${number(pm)}. N/A means no matching observations in that session. Responses can overlap and need not sum to 100%.`;
     $('#cell-picker').innerHTML='<option value="">All observations</option>'+(bounds?'<option value="brush" disabled>Drawn grid cells</option>':'')+
       cells.map(cell=>`<option value="${cell.cell_id}">${cell.cell_label} · ${cell.count} record${cell.count===1?'':'s'}</option>`).join('');
     $('#cell-picker').value=bounds?'brush':cellId;
@@ -308,15 +315,12 @@
     $('#clear-area').disabled=!bounds&&!cellId;
     root.dataset.selectedCount=String(selected.length);
   }
-  async function updateCharts() {
-    await views.reaction.change('reaction_rates',vega.changeset().remove(()=>true).insert(reactionRows())).runAsync();
-  }
   function queueRefresh(changeMap=false) {
     refreshQueue=refreshQueue.then(async()=>{
       applyFilters();page=0;
       if(changeMap)await redrawMap();
       else {ignoreBrush=true;if(!bounds)views.map.data('park_brush_store',[]);await views.map.change('grid_cells',vega.changeset().remove(()=>true).insert(cells)).runAsync();ignoreBrush=false;}
-      renderText();await updateCharts();
+      renderText();
     }).catch(error=>{ignoreBrush=false;reportError(error);});
     return refreshQueue;
   }
@@ -391,13 +395,19 @@
   function reportError(error){console.error(error);$('#map-error').hidden=false;$('#map-error').textContent='A chart could not be drawn. The selected observations and data tables remain available.';root.dataset.chartError=String(error);}
   async function initialize() {
     data.dates.forEach(date=>{const option=document.createElement('option');option.value=date;option.textContent=date;$('#date').append(option);});
-    applyFilters();renderText();renderBehaviorText();
+    applyFilters();renderText();renderBehaviorText();renderReactionText();
     const rendered=await Promise.all([vegaEmbed($('#park-map'),mapSpec(),embedConfig),vegaEmbed($('#behavior-chart'),behaviorSpec(),embedConfig),vegaEmbed($('#reaction-chart'),reactionSpec(),embedConfig)]);
     [views.map,views.behavior,views.reaction]=rendered.map(result=>result.view);attachMapEvents();
     $('#behavior-filters').addEventListener('change',()=>{
       refreshQueue=refreshQueue.then(async()=>{
         renderBehaviorText();
         await updateBehaviorChart();
+      }).catch(reportError);
+    });
+    $('#reaction-filters').addEventListener('change',()=>{
+      refreshQueue=refreshQueue.then(async()=>{
+        renderReactionText();
+        await views.reaction.change('reaction_rates',vega.changeset().remove(()=>true).insert(reactionRows())).runAsync();
       }).catch(reportError);
     });
     $('#zoom-in').addEventListener('click',()=>changeZoom(1.5));
@@ -460,6 +470,7 @@
     window.SquirrelExplorer={views,data,getGrid:()=>cells,getState:()=>({filters:readFilters(),bounds,cellId,selectedIds:selected.map(row=>row.id),n:selected.length,currentId,zoom:zoomLevel,viewport}),
       getCellAudioState:()=>({enabled:$('#allow-cell-sound').checked,contextCreated:!!cellAudioContext,contextState:cellAudioContext?.state||null,lastTone:lastCellTone}),
       getBehaviorState:()=>({filters:{fur:$('#behavior-fur').value,shift:$('#behavior-session').value},n:behaviorSelection().length,ids:behaviorSelection().map(row=>row.id)}),
+      getReactionState:()=>({filters:{fur:$('#reaction-fur').value},n:reactionSelection().length,ids:reactionSelection().map(row=>row.id)}),
       whenIdle:()=>refreshQueue};
     root.dataset.ready='true';
   }

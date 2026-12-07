@@ -82,9 +82,13 @@ with sync_playwright() as p:
             if len(d):assert math.isclose(row['rate'],d[row['behavior']].mean(),abs_tol=1e-10)
             else:assert row['rate'] is None
         values=frame.evaluate('window.SquirrelExplorer.views.reaction.data("reaction_rates").map(({reaction,shift,count,n,rate})=>({reaction,shift,count,n,rate}))')
+        reaction_state=frame.evaluate('SquirrelExplorer.getReactionState()')
+        reaction_expected=data if reaction_state['filters']['fur']=='all' else data[data.color==reaction_state['filters']['fur']]
+        assert sorted(reaction_state['ids'])==sorted(reaction_expected.id.tolist())
+        assert {row['shift'] for row in values}=={'AM','PM'} and len(values)==6
         labels={'Approaches people':'Approaches','Runs from people':'Runs from','Indifferent':'Indifferent'}
         for row in values:
-            d=expected[expected['shift']==row['shift']]
+            d=reaction_expected[reaction_expected['shift']==row['shift']]
             assert row['n']==len(d) and row['count']==int(d[labels[row['reaction']]].sum())
             if len(d):assert math.isclose(row['rate'],d[labels[row['reaction']]].mean(),abs_tol=1e-10)
             else:assert row['rate'] is None
@@ -95,6 +99,23 @@ with sync_playwright() as p:
         print(name,len(expected),flush=True)
         return state
     check('initial full census',data)
+    expect(frame.locator('#reaction-filters select')).to_have_count(1)
+    expect(frame.locator('#reaction-filters #reaction-fur')).to_have_count(1)
+    expect(frame.locator('#reaction-filters')).not_to_contain_text('Observation session')
+    expect(frame.locator('#session-section')).not_to_contain_text('The chart follows the current filters and drawn area.')
+    initial_behavior=frame.evaluate('SquirrelExplorer.getBehaviorState()')
+    for fur in ['Black','Cinnamon','Gray','Not recorded','all']:
+        frame.locator('#reaction-fur').select_option(fur)
+        check(f'independent response fur {fur} preserves map',data)
+        assert frame.evaluate('SquirrelExplorer.getBehaviorState()')==initial_behavior
+    frame.locator('#reaction-fur').select_option('Black')
+    frame.locator('#session').select_option('AM')
+    check('map AM filter keeps both response sessions',data[data['shift']=='AM'])
+    expect(frame.locator('#session-summary')).to_contain_text('Morning n = 51; late afternoon n = 52')
+    frame.locator('#reset-filters').click()
+    check('map reset preserves independent response fur',data)
+    expect(frame.locator('#reaction-fur')).to_have_value('Black')
+    frame.locator('#reaction-fur').select_option('all')
     expect(frame.locator('#behavior-filters select')).to_have_count(2)
     frame.locator('#behavior-fur').select_option('Black')
     frame.locator('#behavior-session').select_option('AM')
@@ -129,7 +150,7 @@ with sync_playwright() as p:
     empty_cell=next(c for c in initial_grid if c['count']==0)
     frame.locator('#cell-picker').select_option(empty_cell['cell_id'])
     check('select zero-count cell',data.iloc[:0])
-    expect(frame.locator('#reaction-table')).to_contain_text('N/A')
+    expect(frame.locator('#reaction-table')).not_to_contain_text('N/A')
     frame.locator('#clear-area').click();check('clear zero-count cell',data)
     # MAIDR attaches to this visible chart, with the same filtered percentages.
     maidr_values=[]
@@ -208,7 +229,7 @@ with sync_playwright() as p:
     frame.locator('#date').select_option('2018-10-20')
     frame.locator('#age').select_option('Juvenile')
     check('empty selection',data.iloc[:0])
-    expect(frame.locator('#reaction-table')).to_contain_text('N/A')
+    expect(frame.locator('#reaction-table')).not_to_contain_text('N/A')
     frame.locator('#reset-filters').click();wait()
     frame.locator('#date').select_option('2018-10-19')
     frame.locator('#age').select_option('Juvenile')
@@ -246,7 +267,7 @@ with sync_playwright() as p:
     assert frame.evaluate('SquirrelExplorer.getState().filters.cell_size')==125
     frame.locator('#reset-filters').click();wait()
     frame.locator('#fur-color').select_option('Cinnamon');check('single cinnamon palette',data[data.color=='Cinnamon'])
-    assert frame.evaluate('''()=>{const context=document.createElement('canvas').getContext('2d');context.fillStyle=SquirrelExplorer.views.map.scale('color').range().at(-1);return context.fillStyle}''')=='#a04b24'
+    assert frame.evaluate('''()=>{const context=document.createElement('canvas').getContext('2d');context.fillStyle=SquirrelExplorer.views.map.scale('color').range().at(-1);return context.fillStyle}''')=='#873509'
     frame.locator('#reset-filters').click();wait()
     # Cell clicks select all source observations in that cell, not a single point.
     grid=frame.evaluate('SquirrelExplorer.getGrid()');target=max(grid,key=lambda c:c['count'])
@@ -255,6 +276,9 @@ with sync_playwright() as p:
     frame.locator('#park-map g.mark-rect.role-mark path').nth(index).click(force=True);page.wait_for_timeout(140)
     expected_cell=data[data.map_x.ge(target['x0'])&data.map_x.lt(target['x1'])&data.map_y.ge(target['y0'])&data.map_y.lt(target['y1'])]
     check('mouse grid-cell selection',expected_cell)
+    frame.locator('#reaction-fur').select_option('Black')
+    check('response fur filter preserves selected map cell',expected_cell)
+    frame.locator('#reaction-fur').select_option('all')
     frame.locator('#behavior-fur').select_option('Black')
     frame.locator('#behavior-session').select_option('PM')
     check('context filters do not change a selected map cell',expected_cell)
@@ -316,7 +340,7 @@ with sync_playwright() as p:
     line=((data.map_y-grid_meta['origin_y'])/step).apply(math.floor).astype(str)
     brushed=data[(col+':'+line).isin(ids)]
     assert 0<len(brushed)<len(data)
-    check('real map rectangle drives linked charts',brushed)
+    check('map rectangle preserves independent contextual charts',brushed)
     frame.locator('#zoom-in').click();wait()
     check('zoom preserves map brush',brushed)
     expect(frame.locator('#map-scroll')).to_be_enabled()

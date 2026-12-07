@@ -2,7 +2,7 @@
   <section id="explore" aria-labelledby="explore-heading">
     <div class="section-kicker">YOUR FIELD GUIDE</div>
     <h2 id="explore-heading">Find your corner of the park</h2>
-    <p>Each square groups recorded sightings in one patch of the park. Darker squares contain more matching records; cells with no matching records use the lightest shade. Choose one fur color and adjust the grid size, then click a square or drag across several squares to update the linked morning/afternoon response chart below. The behavior comparison has its own filters. The grid-cell menu provides a keyboard alternative.</p>
+    <p>Each square groups recorded sightings in one patch of the park. Darker squares contain more matching records; cells with no matching records use the lightest shade. Choose one fur color and adjust the grid size, then click a square or drag across several squares to inspect matching records and field notes. Each chart below has its own filters. The grid-cell menu provides a keyboard alternative.</p>
     <div class="quick-picks" aria-label="Quick explorations">
       <span>Try a question:</span>
       <button type="button" data-preset="black">Where are the black squirrels?</button>
@@ -62,7 +62,7 @@
         <div class="map-footer"><div><div id="distance-bar"></div><span>200 m, approximately</span></div><span id="grid-summary" role="status" aria-live="polite"></span></div>
         <div class="cell-navigation"><label for="cell-picker">Explore a grid cell</label><select id="cell-picker"><option value="">All observations</option></select></div>
         <details><summary>Read the heatmap cell counts</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Heatmap cell counts"><table id="grid-table"><caption>All displayed grid cells under the current filters</caption><thead><tr><th scope="col">Grid cell</th><th scope="col">Matching records</th><th scope="col">Selection</th></tr></thead><tbody></tbody></table></div></details>
-        <p id="map-help" class="small-note">Zoom in for larger cells, then use the slider on the right to browse up and down. Reset view restores the view while keeping filters and selections. You can also focus the map and use arrow keys, or use Ctrl/⌘ + scroll to zoom. Click a cell or drag a selection; double-click clears the selection. Zooming changes the view only; grid size and filters determine the counts. The lightest shade means no matching survey records. Cells are limited to the park's aligned extent; any source records outside the displayed grid remain in the full-census comparisons and downloads. Boundary: NYC Parks; sightings: The Squirrel Census.</p>
+        <p id="map-help" class="small-note">Zoom in for larger cells, then use the slider on the right to browse up and down. Reset view restores the view while keeping filters and selections. You can also focus the map and use arrow keys, or use Ctrl/⌘ + scroll to zoom. Click a cell or drag a selection; double-click clears the selection. Zooming changes the view only; grid size and filters determine the counts. The lightest shade means no matching survey records. The color scale emphasizes differences among low counts; use the legend for exact values. Cells are limited to the park's aligned extent; any source records outside the displayed grid remain in the full-census comparisons and downloads. Boundary: NYC Parks; sightings: The Squirrel Census.</p>
         <p id="map-error" class="error-note" hidden></p>
       </div>
       <details class="field-card" aria-labelledby="record-heading">
@@ -82,7 +82,6 @@
   <section id="behavior-section" aria-labelledby="behavior-heading">
     <div class="section-kicker">CONTEXT / WHAT THEY WERE DOING</div><h2 id="behavior-heading">A busy park, seen one behavior at a time</h2>
     <p>Foraging was recorded in 1,435 of the 3,023 sightings, about 47.5%. But a squirrel could be eating, running or climbing in the same observation. These categories overlap: the bars show the share of records where a behavior was marked true, not a division of a squirrel's day.</p>
-    <p>Use this section's two filters to compare a fur-color and observation-session group with the full census. These filters work independently of the map.</p>
     <form id="behavior-filters" class="context-filters" onsubmit="return false" aria-label="Filter the behavior comparison">
       <div class="filter-grid primary-filters">
         <label>Fur color<select id="behavior-fur"><option value="all">All fur colors</option><option>Gray</option><option>Cinnamon</option><option>Black</option><option value="Not recorded">Not recorded</option></select></label>
@@ -101,10 +100,12 @@
   <section id="session-section" aria-labelledby="session-heading">
     <div class="section-kicker">CONTEXT / SHARING SPACE WITH PEOPLE</div><h2 id="session-heading">A morning encounter, an afternoon encounter</h2>
     <p>Some squirrels approached people, some were recorded as indifferent, and some ran away. Compare the fraction of observations with each response in the morning and late-afternoon sessions. These are recorded responses, not a test of a squirrel's personality.</p>
-    <p>Morning and afternoon have different numbers of observations, so compare percentages rather than raw totals. The chart follows the current filters and drawn area. Select “Morning + afternoon” above to compare both sessions. The sessions may cover different places and dates; a difference cannot be attributed to time of day alone.</p>
+    <form id="reaction-filters" class="context-filters" onsubmit="return false" aria-label="Filter the morning and afternoon comparison">
+      <label>Fur color<select id="reaction-fur"><option value="all">All fur colors</option><option>Gray</option><option>Cinnamon</option><option>Black</option><option value="Not recorded">Not recorded</option></select></label>
+    </form>
     <div id="reaction-chart" role="group" aria-label="Morning and afternoon rates of recorded responses to people"></div>
-    <p id="session-summary" class="small-note"></p>
-    <details><summary>Read the session comparison as a table</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Session comparison data table"><table id="reaction-table"><caption>Recorded responses within each selected session</caption><thead><tr><th scope="col">Response</th><th scope="col">Session</th><th scope="col">Marked true / records</th><th scope="col">Share</th></tr></thead><tbody></tbody></table></div></details>
+    <p id="session-summary" class="small-note" role="status" aria-live="polite"></p>
+    <details><summary>Read the session comparison as a table</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Session comparison data table"><table id="reaction-table"><caption>Recorded responses by fur color within each AM and PM session</caption><thead><tr><th scope="col">Response</th><th scope="col">Session</th><th scope="col">Marked true / records</th><th scope="col">Share</th></tr></thead><tbody></tbody></table></div></details>
   </section>
   <script type="application/json" id="squirrel-data">__SQUIRREL_DATA__</script>
 </div>
