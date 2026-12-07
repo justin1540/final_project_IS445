@@ -1,8 +1,18 @@
 {
-  "url": "http://127.0.0.1:8512/final_project_IS445/",
+  "url": "http://127.0.0.1:8510/assets/charts/explorer.html",
   "checks": [
     {
       "case": "initial full census",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "select zero-count cell",
+      "n": 0,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "clear zero-count cell",
       "n": 3023,
       "chart_rates_match_source": true
     },
@@ -12,8 +22,8 @@
       "chart_rates_match_source": true
     },
     {
-      "case": "session plus keyboard-equivalent region",
-      "n": 32,
+      "case": "session filter without park section",
+      "n": 51,
       "chart_rates_match_source": true
     },
     {
@@ -112,21 +122,15 @@
   "grid_cell_linking": true,
   "mobile_no_overflow": true,
   "audio_opt_in": true,
-  "maidr_announcements": [
-    "Recorded behavior is Foraging, Share of all observations (%) is 47.47",
-    "Recorded behavior is Eating, Share of all observations (%) is 25.14",
-    "Recorded behavior is Climbing, Share of all observations (%) is 21.77",
-    "Recorded behavior is Running, Share of all observations (%) is 24.15",
-    "Recorded behavior is Chasing, Share of all observations (%) is 9.23"
-  ],
+  "maidr_announcements": [],
   "page_errors": [],
   "date": "2026-12-06",
-  "notebook_fresh_code_cells": 7,
-  "orientation": "park-aligned upright; reaggregated after rotation",
-  "rotation_degrees": 28.942249440965117,
-  "maidr_reference_checked_independently": true,
-  "text_removals_verified": true,
-  "intro_paragraphs": 1,
-  "physical_braille_tested": false,
-  "voiceover_listening_tested": false
+  "notebook_code_cells": 7,
+  "default_grid_cells": 378,
+  "default_zero_cells": 44,
+  "default_mapped_records": 3022,
+  "default_off_map_records": 1,
+  "protruding_cell_removed": "C10/R6 at 100 m",
+  "park_section_filter_removed": true,
+  "direction_indicator_removed": true
 }

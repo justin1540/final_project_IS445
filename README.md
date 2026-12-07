@@ -43,7 +43,7 @@ The article lives in `_projects/central-park-squirrels.md`, with course-template
 - Select one fur color (or the combined overview), then filter session, behavior, date, age or location.
 - Use the 50–250 m grid-size slider; darker cells have more matching sighting records. The count legend rescales with filters and resolution.
 - Click a grid cell or drag across cells; behavior rates, session comparisons and record table update together.
-- Use the Park section menu as a keyboard alternative; choose a record to read the same detail card as a map click.
+- Use the grid-cell menu as a keyboard alternative; choose a record to read the same detail card as a map click.
 - Quick explorations, reset, pagination, selected CSV download and explicit empty results are included.
 - Semantic tables, live selection summaries, visible focus, cell counts and a numbered color legend, and a responsive layout supplement the charts.
 - Selected behavior rates offer optional text/tones. A separate clearly labeled MAIDR reference uses the full-census benchmark. Both sound controls default off.
@@ -54,4 +54,4 @@ The article lives in `_projects/central-park-squirrels.md`, with course-template
 One species, one park, a short 2018 census. Fur colors are not species. Dates have morning/late-afternoon precision, with no exact time or animal trajectories. Source rows and zero/false values are retained; missing categorical fields are labeled. Denominators and overlapping behaviors are explicit. See the notebook and SOURCES.md.
 
 
-The public heatmap is rotated approximately 29 degrees to align the park’s long boundary vertically. The rotation is applied to both the boundary and sighting coordinates before grid aggregation, so the cells stay square. Original longitude/latitude are preserved. The compass indicates geographic north; north is not the top of this park-aligned view.
+The public heatmap is rotated approximately 29 degrees to align the park’s long boundary vertically. The rotation is applied to both the boundary and sighting coordinates before grid aggregation, so the cells stay square. Original longitude/latitude are preserved. The park remains aligned vertically for display.

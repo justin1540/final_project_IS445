@@ -2,7 +2,7 @@
   <section id="explore" aria-labelledby="explore-heading">
     <div class="section-kicker">YOUR FIELD GUIDE</div>
     <h2 id="explore-heading">Find your corner of the park</h2>
-    <p>Each square groups recorded sightings in one patch of the park. Darker squares contain more matching records. Choose one fur color and adjust the grid size, then click a square or drag across several squares to update the charts below. The grid-cell and park-section menus provide keyboard alternatives.</p>
+    <p>Each square groups recorded sightings in one patch of the park. Darker squares contain more matching records; empty squares remain visible with a count of 0. Choose one fur color and adjust the grid size, then click a square or drag across several squares to update the charts below. The grid-cell menu provides a keyboard alternative.</p>
     <div class="quick-picks" aria-label="Quick explorations">
       <span>Try a question:</span>
       <button type="button" data-preset="black">Where are the black squirrels?</button>
@@ -19,10 +19,9 @@
           <p id="grid-size-help" class="small-note">Approximate side length on the ground. Changing grid size clears the selected area.</p>
         </div>
       </div>
-      <div class="filter-grid">
+      <div class="filter-grid primary-filters">
         <label>Observation session<select id="session"><option value="all">Morning + afternoon</option><option value="AM">Morning (AM)</option><option value="PM">Late afternoon (PM)</option></select></label>
         <label>Recorded behavior<select id="behavior"><option value="all">Any behavior</option><option>Foraging</option><option>Eating</option><option>Climbing</option><option>Running</option><option>Chasing</option><option>Approaches</option><option>Indifferent</option><option>Runs from</option></select></label>
-        <label>Park section<select id="region"><option value="all">Whole park</option><option>South</option><option>Middle</option><option>North</option></select></label>
       </div>
       <details class="more-filters"><summary>More filters: date, age and location</summary>
         <div class="filter-grid">
@@ -36,12 +35,12 @@
     <p id="selection-summary" role="status" aria-live="polite" aria-atomic="true">Loading the observation map…</p>
     <div class="map-layout">
       <div class="map-panel">
-        <div class="map-heading"><span>Central Park · park-aligned grid</span><span id="north-indicator" aria-label="Geographic north"><span>N</span> <span id="north-arrow" aria-hidden="true">↑</span></span></div>
+        <div class="map-heading"><span>Central Park · park-aligned grid</span></div>
         <div id="park-map" role="group" aria-label="Grid heatmap of squirrel sightings in Central Park" aria-describedby="map-help"></div>
         <div class="map-footer"><div><div id="distance-bar"></div><span>200 m, approximately</span></div><span id="grid-summary" role="status" aria-live="polite"></span></div>
-        <div class="cell-navigation"><label for="cell-picker">Explore a grid cell</label><select id="cell-picker"><option value="">All occupied cells</option></select></div>
-        <details><summary>Read the heatmap cell counts</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Heatmap cell counts"><table id="grid-table"><caption>Occupied grid cells under the current filters</caption><thead><tr><th scope="col">Grid cell</th><th scope="col">Matching records</th><th scope="col">Selection</th></tr></thead><tbody></tbody></table></div></details>
-        <p id="map-help" class="small-note">Click a square to select its records; click it again to clear. Drag a rectangle to select cells by their centers; double-click clears the area. Only cells with matching records are colored. Blank areas do not establish the absence of squirrels. The color legend updates with the current filters and grid size. Park sections are equal latitude bands, not official districts. Boundary: NYC Parks; sightings: The Squirrel Census.</p>
+        <div class="cell-navigation"><label for="cell-picker">Explore a grid cell</label><select id="cell-picker"><option value="">All observations</option></select></div>
+        <details><summary>Read the heatmap cell counts</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Heatmap cell counts"><table id="grid-table"><caption>All displayed grid cells under the current filters</caption><thead><tr><th scope="col">Grid cell</th><th scope="col">Matching records</th><th scope="col">Selection</th></tr></thead><tbody></tbody></table></div></details>
+        <p id="map-help" class="small-note">Click a square to select its records; click it again to clear. Drag a rectangle to select cells by their centers; double-click clears the area. Zero means no matching survey records. Cells are limited to the park's aligned extent; any source records outside the displayed grid remain in the full-census comparisons and downloads. The color legend updates with the current filters and grid size. Boundary: NYC Parks; sightings: The Squirrel Census.</p>
         <p id="map-error" class="error-note" hidden></p>
       </div>
       <details class="field-card" aria-labelledby="record-heading">

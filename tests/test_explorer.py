@@ -44,19 +44,22 @@ with sync_playwright() as p:
         assert sorted(state['selectedIds'])==sorted(expected.id.tolist()),(name,state['n'],len(expected))
         f=state['filters']
         filtered=data[(data.color==f['fur'])] if f['fur']!='all' else data
-        for key in ['shift','region','date','age','location']:
+        for key in ['shift','date','age','location']:
             if f[key]!='all':filtered=filtered[filtered[key]==f[key]]
         if f['behavior']!='all':filtered=filtered[filtered[f['behavior']]]
         grid=frame.evaluate('SquirrelExplorer.getGrid()')
-        assert sum(cell['count'] for cell in grid)==len(filtered)
-        assert sum(cell['count'] for cell in grid if cell['active'])==len(expected)
+        mapped=sum(cell['count'] for cell in grid)
+        outside=len(filtered)-mapped
+        assert 0<=outside<=len(filtered)
+        assert sum(cell['count'] for cell in grid if cell['active'])+(0 if state['bounds'] or state['cellId'] else outside)==len(expected)
         step=f['cell_size']/grid_meta['ground_factor']
         import numpy as np
         column=np.floor((filtered.map_x-grid_meta['origin_x'])/step).astype(int)
         line=np.floor((filtered.map_y-grid_meta['origin_y'])/step).astype(int)
         cellkeys=column.astype(str)+':'+line.astype(str)
         reference=cellkeys.value_counts().to_dict()
-        assert {cell['cell_id']:cell['count'] for cell in grid}==reference
+        assert all(cell['count']==reference.get(cell['cell_id'],0) for cell in grid)
+        assert all(grid_meta['park_min_x']<=cell['cx']<=grid_meta['park_max_x'] and grid_meta['park_min_y']<=cell['cy']<=grid_meta['park_max_y'] for cell in grid)
         values=frame.evaluate('window.SquirrelExplorer.views.behavior.data("behavior_rates").map(({behavior,group,count,n,rate})=>({behavior,group,count,n,rate}))')
         for row in values:
             d=expected if row['group']=='Selected observations' else data
@@ -81,6 +84,16 @@ with sync_playwright() as p:
     assert not frame.locator('#allow-sound').is_checked()
     expect(frame.locator('#fur-color')).to_have_count(1)
     assert frame.locator('input[name=fur]').count()==0
+    assert frame.locator('#region').count()==0
+    assert frame.locator('#north-indicator').count()==0
+    initial_grid=frame.evaluate('SquirrelExplorer.getGrid()')
+    assert len(initial_grid)==378
+    assert '9:5' not in {c['cell_id'] for c in initial_grid}
+    empty_cell=next(c for c in initial_grid if c['count']==0)
+    frame.locator('#cell-picker').select_option(empty_cell['cell_id'])
+    check('select zero-count cell',data.iloc[:0])
+    expect(frame.locator('#behavior-table')).to_contain_text('N/A')
+    frame.locator('#clear-area').click();check('clear zero-count cell',data)
     # The independent fixed reference is checked on initial load; then the linked grid is exercised.
     maidr_values=[]
     if not args.skip_maidr:
@@ -108,8 +121,7 @@ with sync_playwright() as p:
     frame.locator('[data-preset=black]').click()
     check('black fur preset',data[data.color=='Black'])
     frame.locator('#session').select_option('AM')
-    frame.locator('#region').select_option('North')
-    check('session plus keyboard-equivalent region',data[(data.color=='Black')&(data['shift']=='AM')&(data.region=='North')])
+    check('session filter without park section',data[(data.color=='Black')&(data['shift']=='AM')])
     frame.locator('#reset-filters').focus();page.keyboard.press('Enter')
     check('keyboard reset',data)
     frame.locator('#fur-color').select_option('Not recorded')

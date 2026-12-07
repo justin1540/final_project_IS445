@@ -27,22 +27,24 @@
   }
   function buildGrid() {
     const grid=new Map();
-    for(const row of filtered){
-      const key=rowCell(row);
-      if(!grid.has(key.id)){
-        const x0=data.grid.origin_x+key.column*key.step, y0=data.grid.origin_y+key.line*key.step;
-        grid.set(key.id,{cell_id:key.id,cell_label:`C${key.column+1} · R${key.line+1}`,column:key.column,line:key.line,
-          x0,x1:x0+key.step,y0,y1:y0+key.step,cx:x0+key.step/2,cy:y0+key.step/2,count:0,
+    const step=Number($('#cell-size').value)/data.grid.ground_factor;
+    const minColumn=Math.ceil((data.grid.park_min_x-data.grid.origin_x)/step-.5),
+      maxColumn=Math.floor((data.grid.park_max_x-data.grid.origin_x)/step-.5),
+      minLine=Math.ceil((data.grid.park_min_y-data.grid.origin_y)/step-.5),
+      maxLine=Math.floor((data.grid.park_max_y-data.grid.origin_y)/step-.5);
+    for(let line=minLine;line<=maxLine;line++)for(let column=minColumn;column<=maxColumn;column++){
+        const id=`${column}:${line}`,x0=data.grid.origin_x+column*step, y0=data.grid.origin_y+line*step;
+        grid.set(id,{cell_id:id,cell_label:`C${column+1} · R${line+1}`,column,line,
+          x0,x1:x0+step,y0,y1:y0+step,cx:x0+step/2,cy:y0+step/2,count:0,
           cell_size:Number($('#cell-size').value)});
-      }
-      grid.get(key.id).count++;
     }
+    for(const row of filtered){const cell=grid.get(rowCell(row).id);if(cell)cell.count++;}
     cells=[...grid.values()].sort((a,b)=>a.line-b.line||a.column-b.column);
     if(cellId&&!grid.has(cellId))cellId='';
     const inArea=cell=>!bounds||(cell.cx>=bounds.x[0]&&cell.cx<=bounds.x[1]&&cell.cy>=bounds.y[0]&&cell.cy<=bounds.y[1]);
     cells.forEach(cell=>{cell.hasSelection=Boolean(bounds||cellId);cell.active=inArea(cell)&&(!cellId||cell.cell_id===cellId);});
     const selectedCells=new Set(cells.filter(cell=>cell.active).map(cell=>cell.cell_id));
-    selected=filtered.filter(row=>selectedCells.has(rowCell(row).id));
+    selected=bounds||cellId?filtered.filter(row=>selectedCells.has(rowCell(row).id)):filtered;
   }
 
   function mapSpec() {
@@ -57,6 +59,7 @@
     const yScale={domain:[cy-unit*height/2,cy+unit*height/2],zero:false,nice:false};
     const fur=$('#fur-color').value;
     const palette={all:['#eef5ef','#20634b'],Gray:['#eef2f4','#53656a'],Cinnamon:['#fcf0e3','#a04b24'],Black:['#f0f1f2','#252b31'],'Not recorded':['#f1eaf7','#6c4b92']}[fur];
+    const zeroLabelSize=Number($('#cell-size').value)/data.grid.ground_factor/unit;
     const maxCount=Math.max(1,...cells.map(c=>c.count));
     const legendValues=[...new Set([0,Math.ceil(maxCount/4),Math.ceil(maxCount/2),Math.ceil(3*maxCount/4),maxCount])];
     $('#distance-bar').style.width=`${200/data.grid.ground_factor/unit}px`;
@@ -73,10 +76,13 @@
             color:{field:'count',type:'quantitative',title:'Records per cell',scale:{domain:[0,maxCount],range:palette,clamp:true},
               legend:{orient:'bottom',direction:'horizontal',gradientLength:Math.min(300,width-40),gradientThickness:12,values:legendValues,format:'d',titleFontSize:14,labelFontSize:13}},
             opacity:{condition:{test:'datum.active',value:1},value:.22},
-            stroke:{condition:{test:'datum.active && datum.hasSelection',value:'#18332c'},value:'white'},
+            stroke:{condition:{test:'datum.active && datum.hasSelection',value:'#18332c'},value:'#d0dad3'},
             strokeWidth:{condition:{test:'datum.active && datum.hasSelection',value:1.4},value:.55},
             tooltip:[{field:'cell_label',title:'Grid cell'},{field:'count',type:'quantitative',title:'Matching records',format:'d'},
-              {field:'cell_size',type:'quantitative',title:'Approximate cell side (m)',format:'d'}]}}
+              {field:'cell_size',type:'quantitative',title:'Approximate cell side (m)',format:'d'}]}},
+        ...(zeroLabelSize>=12?[{data:{name:'grid_cells'},transform:[{filter:'datum.count === 0'}],mark:{type:'text',text:'0',fontSize:10,color:'#5b6d60',tooltip:false},encoding:{
+          x:{field:'cx',type:'quantitative',axis:null,scale:xScale},y:{field:'cy',type:'quantitative',axis:null,scale:yScale},
+          opacity:{condition:{test:'datum.active',value:1},value:.22}}}]:[])
       ],config:common};
   }
 
@@ -116,14 +122,14 @@
       },config:common};
   }
   function readFilters() {
-    return {fur:$('#fur-color').value,cell_size:Number($('#cell-size').value),shift:$('#session').value,behavior:$('#behavior').value,region:$('#region').value,
+    return {fur:$('#fur-color').value,cell_size:Number($('#cell-size').value),shift:$('#session').value,behavior:$('#behavior').value,
       date:$('#date').value,age:$('#age').value,location:$('#location').value};
   }
   function applyFilters() {
     const f=readFilters();
     filtered=rows.filter(row=>(f.fur==='all'||row.color===f.fur)&&
       (f.shift==='all'||row.shift===f.shift)&&(f.behavior==='all'||row[f.behavior]===true)&&
-      ['region','date','age','location'].every(key=>f[key]==='all'||row[key]===f[key]));
+      ['date','age','location'].every(key=>f[key]==='all'||row[key]===f[key]));
     buildGrid();
   }
   function description() {
@@ -131,13 +137,12 @@
     if(f.fur!=='all') parts.push(f.fur+' fur');
     if(f.shift!=='all') parts.push(label(f.shift));
     if(f.behavior!=='all') parts.push(label(f.behavior));
-    if(f.region!=='all') parts.push(`${f.region.toLowerCase()} section`);
     if(f.date!=='all') parts.push(f.date);
     if(f.age!=='all') parts.push(f.age);
     if(f.location!=='all') parts.push(f.location);
     if(bounds) parts.push('drawn grid cells');
     if(cellId) parts.push(cells.find(cell=>cell.cell_id===cellId)?.cell_label||'selected grid cell');
-    return parts.length?parts.join(' · '):'all colors, sessions and sections';
+    return parts.length?parts.join(' · '):'all colors and sessions';
   }
   function renderRecord() {
     const row=selected.find(row=>row.id===currentId);
@@ -175,10 +180,11 @@
     $('#reaction-table tbody').innerHTML=rr.map(row=>`<tr><th scope="row">${row.reaction}</th><td>${label(row.shift)}</td><td>${row.count} / ${number(row.n)}</td><td>${pct(row.rate)}</td></tr>`).join('');
     const am=selected.filter(row=>row.shift==='AM').length, pm=selected.filter(row=>row.shift==='PM').length;
     $('#session-summary').textContent=`Selected denominators: morning n = ${number(am)}; late afternoon n = ${number(pm)}. N/A means no matching observations in that session. Responses can overlap and need not sum to 100%.`;
-    $('#cell-picker').innerHTML='<option value="">All occupied cells</option>'+(bounds?'<option value="brush" disabled>Drawn grid cells</option>':'')+
+    $('#cell-picker').innerHTML='<option value="">All observations</option>'+(bounds?'<option value="brush" disabled>Drawn grid cells</option>':'')+
       cells.map(cell=>`<option value="${cell.cell_id}">${cell.cell_label} · ${cell.count} record${cell.count===1?'':'s'}</option>`).join('');
     $('#cell-picker').value=bounds?'brush':cellId;
-    $('#grid-summary').textContent=`${number(cells.length)} occupied cells · ${$('#cell-size').value} m grid`;
+    const mapped=cells.reduce((n,cell)=>n+cell.count,0),outside=filtered.length-mapped;
+    $('#grid-summary').textContent=`${number(cells.length)} cells · ${cells.filter(cell=>cell.count===0).length} with 0 · ${$('#cell-size').value} m grid${outside?` · ${outside} record${outside===1?'':'s'} outside displayed grid`:''}`;
     $('#grid-table tbody').innerHTML=cells.length?cells.map(cell=>`<tr><th scope="row">${cell.cell_label}</th><td>${cell.count}</td><td>${cell.active?'Included':'Outside selection'}</td></tr>`).join(''):'<tr><td colspan="3">No cells contain matching observations.</td></tr>';
     $('#clear-area').disabled=!bounds&&!cellId;
     root.dataset.selectedCount=String(selected.length);
@@ -239,8 +245,6 @@
   }
   function reportError(error){console.error(error);$('#map-error').hidden=false;$('#map-error').textContent='A chart could not be drawn. The selected observations and data tables remain available.';root.dataset.chartError=String(error);}
   async function initialize() {
-    $('#north-arrow').style.transform=`rotate(${-data.grid.rotation_degrees}deg)`;
-    $('#north-indicator').setAttribute('aria-label',`Geographic north points ${Math.round(data.grid.rotation_degrees)} degrees to the left of the top of this park-aligned view`);
     data.dates.forEach(date=>{const option=document.createElement('option');option.value=date;option.textContent=date;$('#date').append(option);});
     applyFilters();renderText();
     const rendered=await Promise.all([vegaEmbed($('#park-map'),mapSpec(),embedConfig),vegaEmbed($('#behavior-chart'),behaviorSpec(),embedConfig),vegaEmbed($('#reaction-chart'),reactionSpec(),embedConfig)]);

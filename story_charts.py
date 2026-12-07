@@ -108,6 +108,8 @@ def grid_metadata(data, boundary):
     ys = aligned.map_y.tolist() + [r['map_y'] for r in outline]
     return {'origin_x': min(xs), 'origin_y': min(ys), 'min_x': min(xs), 'max_x': max(xs),
             'min_y': min(ys), 'max_y': max(ys),
+            'park_min_x': min(p['map_x'] for p in outline), 'park_max_x': max(p['map_x'] for p in outline),
+            'park_min_y': min(p['map_y'] for p in outline), 'park_max_y': max(p['map_y'] for p in outline),
             'rotation_degrees':angle,
             'ground_factor': math.cos(math.radians(float(data.lat.mean())))}
 
@@ -116,7 +118,8 @@ def grid_counts(data, boundary, size=100, fur='all'):
     """Fixed-origin square grid, with approximate ground-meter cell sizes.
 
     Origin and latitude correction always use the full source snapshot, so
-    filtering fur color never shifts the grid. All rows remain represented.
+    filtering fur color never shifts the grid. Include zero-count cells in the
+    park's aligned bounding rectangle; preserve off-map records in the raw data.
     """
     grid = grid_metadata(data, boundary)
     aligned,_,_ = park_aligned_coordinates(data,boundary)
@@ -124,11 +127,19 @@ def grid_counts(data, boundary, size=100, fur='all'):
     step = size / grid['ground_factor']
     columns = ((frame.map_x - grid['origin_x']) / step).apply(math.floor)
     lines = ((frame.map_y - grid['origin_y']) / step).apply(math.floor)
-    counts = pd.DataFrame({'column': columns, 'line': lines}).value_counts().rename('count').reset_index()
+    occupied = pd.DataFrame({'column': columns, 'line': lines}).value_counts().to_dict()
+    min_column = math.ceil((grid['park_min_x']-grid['origin_x'])/step-.5)
+    max_column = math.floor((grid['park_max_x']-grid['origin_x'])/step-.5)
+    min_line = math.ceil((grid['park_min_y']-grid['origin_y'])/step-.5)
+    max_line = math.floor((grid['park_max_y']-grid['origin_y'])/step-.5)
+    counts = pd.DataFrame([{'column':c,'line':r,'count':int(occupied.get((c,r),0))}
+                           for r in range(min_line,max_line+1) for c in range(min_column,max_column+1)])
     counts['x0'] = grid['origin_x'] + counts.column * step
     counts['x1'] = counts.x0 + step
     counts['y0'] = grid['origin_y'] + counts.line * step
     counts['y1'] = counts.y0 + step
+    counts['cx'] = (counts.x0+counts.x1)/2
+    counts['cy'] = (counts.y0+counts.y1)/2
     counts['cell_id'] = counts.column.astype(str) + ':' + counts.line.astype(str)
     counts['cell_label'] = 'C' + (counts.column+1).astype(str) + ' · R' + (counts.line+1).astype(str)
     return counts.sort_values(['line','column']).reset_index(drop=True)
@@ -149,13 +160,16 @@ def heatmap_chart(data, boundary, size=100, fur='all', width=600, height=740):
         x=alt.X('map_x:Q', axis=None, scale=sx), y=alt.Y('map_y:Q', axis=None, scale=sy), detail='ring:N', order='order:Q')
     palettes = {'all':['#eef5ef','#20634b'], 'Gray':['#eef2f4','#53656a'],
                 'Cinnamon':['#fcf0e3','#a04b24'], 'Black':['#f0f1f2','#252b31'], 'Not recorded':['#f1eaf7','#6c4b92']}
-    tiles = alt.Chart(cells).mark_rect(stroke='white', strokeWidth=.55, cornerRadius=1).encode(
+    tiles = alt.Chart(cells).mark_rect(stroke='#d0dad3', strokeWidth=.55, cornerRadius=1).encode(
         x=alt.X('x0:Q', axis=None, scale=sx), x2='x1:Q',
         y=alt.Y('y0:Q', axis=None, scale=sy), y2='y1:Q',
         color=alt.Color('count:Q', title='Records per cell', scale=alt.Scale(domain=[0,max(1,int(cells['count'].max()))],range=palettes[fur]),
                         legend=alt.Legend(orient='bottom',direction='horizontal',gradientLength=260,format='d')),
         tooltip=['cell_label:N',alt.Tooltip('count:Q',title='Matching records')])
-    return (outline + tiles).properties(width=width,height=height,title=f'Central Park sightings · approximately {size} m grid')
+    zeros = alt.Chart(cells[cells['count']==0]).mark_text(text='0',fontSize=9,color='#5b6d60').encode(
+        x=alt.X('cx:Q',axis=None,scale=sx),y=alt.Y('cy:Q',axis=None,scale=sy))
+    layers = outline + tiles + zeros if size/meta['ground_factor']/unit >= 12 else outline + tiles
+    return layers.properties(width=width,height=height,title=f'Central Park sightings · approximately {size} m grid')
 
 
 def behavior_rates(data):
