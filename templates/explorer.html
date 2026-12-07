@@ -2,7 +2,7 @@
   <section id="explore" aria-labelledby="explore-heading">
     <div class="section-kicker">YOUR FIELD GUIDE</div>
     <h2 id="explore-heading">Find your corner of the park</h2>
-    <p>Each mark is one recorded sighting, not a tracked individual. Choose a fur color or behavior, then drag a rectangle across the map to explore a smaller area. The charts below follow your selection. For a keyboard alternative to drawing, choose a park section.</p>
+    <p>Each square groups recorded sightings in one patch of the park. Darker squares contain more matching records. Choose one fur color and adjust the grid size, then click a square or drag across several squares to update the charts below. The grid-cell and park-section menus provide keyboard alternatives.</p>
     <div class="quick-picks" aria-label="Quick explorations">
       <span>Try a question:</span>
       <button type="button" data-preset="black">Where are the black squirrels?</button>
@@ -10,12 +10,15 @@
       <button type="button" data-preset="approaches">Who approached people?</button>
     </div>
     <form id="squirrel-filters" onsubmit="return false" aria-label="Filter squirrel observations">
-      <fieldset class="fur-filters"><legend>Fur color</legend>
-        <label><input type="checkbox" name="fur" value="Gray" checked><span class="color-key gray">●</span> Gray</label>
-        <label><input type="checkbox" name="fur" value="Cinnamon" checked><span class="color-key cinnamon">▲</span> Cinnamon</label>
-        <label><input type="checkbox" name="fur" value="Black" checked><span class="color-key black">■</span> Black</label>
-        <label><input type="checkbox" name="fur" value="Not recorded" checked><span class="color-key unknown">◆</span> Not recorded</label>
-      </fieldset>
+      <div class="grid-settings">
+        <label>Fur color<select id="fur-color"><option value="all">All fur colors</option><option>Gray</option><option>Cinnamon</option><option>Black</option><option value="Not recorded">Not recorded</option></select></label>
+        <div class="resolution-control"><label for="cell-size">Grid size <output id="cell-size-value" for="cell-size">100 m × 100 m</output></label>
+          <input id="cell-size" type="range" min="50" max="250" step="25" value="100" list="grid-stops" aria-describedby="grid-size-help">
+          <datalist id="grid-stops"><option value="50"></option><option value="100"></option><option value="150"></option><option value="200"></option><option value="250"></option></datalist>
+          <div class="range-labels" aria-hidden="true"><span>50 m · finer</span><span>250 m · broader</span></div>
+          <p id="grid-size-help" class="small-note">Approximate side length on the ground. Changing grid size clears the selected area.</p>
+        </div>
+      </div>
       <div class="filter-grid">
         <label>Observation session<select id="session"><option value="all">Morning + afternoon</option><option value="AM">Morning (AM)</option><option value="PM">Late afternoon (PM)</option></select></label>
         <label>Recorded behavior<select id="behavior"><option value="all">Any behavior</option><option>Foraging</option><option>Eating</option><option>Climbing</option><option>Running</option><option>Chasing</option><option>Approaches</option><option>Indifferent</option><option>Runs from</option></select></label>
@@ -28,23 +31,26 @@
           <label>Location<select id="location"><option value="all">Ground + above ground</option><option>Ground Plane</option><option>Above Ground</option><option>Not recorded</option></select></label>
         </div>
       </details>
-      <div class="reset-row"><button type="button" id="reset-filters" class="primary-button">Reset all filters</button><button type="button" id="clear-area">Clear drawn area</button></div>
+      <div class="reset-row"><button type="button" id="reset-filters" class="primary-button">Reset all filters</button><button type="button" id="clear-area">Clear selected cells</button></div>
     </form>
     <p id="selection-summary" role="status" aria-live="polite" aria-atomic="true">Loading the observation map…</p>
     <div class="map-layout">
       <div class="map-panel">
-        <div class="map-heading"><span>Recorded sightings · October 2018</span><span aria-label="North is up">N ↑</span></div>
-        <div id="park-map" role="group" aria-label="Map of squirrel observations in Central Park" aria-describedby="map-help"></div>
-        <p id="map-help" class="small-note">Drag to select an area; double-click the map to clear it. Click a mark for its field note. Park sections are three equal latitude bands, not official districts. Boundary: NYC Parks; positions: The Squirrel Census.</p>
+        <div class="map-heading"><span>Central Park · park-aligned grid</span><span id="north-indicator" aria-label="Geographic north"><span>N</span> <span id="north-arrow" aria-hidden="true">↑</span></span></div>
+        <div id="park-map" role="group" aria-label="Grid heatmap of squirrel sightings in Central Park" aria-describedby="map-help"></div>
+        <div class="map-footer"><div><div id="distance-bar"></div><span>200 m, approximately</span></div><span id="grid-summary" role="status" aria-live="polite"></span></div>
+        <div class="cell-navigation"><label for="cell-picker">Explore a grid cell</label><select id="cell-picker"><option value="">All occupied cells</option></select></div>
+        <details><summary>Read the heatmap cell counts</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Heatmap cell counts"><table id="grid-table"><caption>Occupied grid cells under the current filters</caption><thead><tr><th scope="col">Grid cell</th><th scope="col">Matching records</th><th scope="col">Selection</th></tr></thead><tbody></tbody></table></div></details>
+        <p id="map-help" class="small-note">Click a square to select its records; click it again to clear. Drag a rectangle to select cells by their centers; double-click clears the area. Only cells with matching records are colored. Blank areas do not establish the absence of squirrels. The color legend updates with the current filters and grid size. Park sections are equal latitude bands, not official districts. Boundary: NYC Parks; sightings: The Squirrel Census.</p>
         <p id="map-error" class="error-note" hidden></p>
       </div>
-      <aside class="field-card" aria-labelledby="record-heading">
-        <div class="section-kicker">FROM THE TALLY SHEET</div><h3 id="record-heading">Meet an observed squirrel</h3>
-        <p>Click a map mark, or choose an observation here using the keyboard.</p>
+      <details class="field-card" aria-labelledby="record-heading">
+        <summary id="record-heading">Read individual observation records</summary>
+        <p>After selecting grid cells, choose one of their observation records to read its field note.</p>
         <label for="record-picker">Observation record</label><select id="record-picker"><option value="">Choose a record</option></select>
         <div id="record-detail" aria-live="polite"><p class="empty-note">Your selected observation will appear here.</p></div>
         <div class="field-fact"><strong>One species, several coats.</strong><p>Gray, cinnamon and black are fur colors of the Eastern gray squirrel, not separate species.</p></div>
-      </aside>
+      </details>
     </div>
     <details id="records-details"><summary>Read or download the selected observations</summary>
       <p>The table is an alternative to the map. It includes all matching records across pages.</p>
@@ -68,7 +74,7 @@
     </details>
     <details id="maidr-explorer"><summary>MAIDR: explore the full-census benchmark</summary>
       <p>This separate reference chart always uses all 3,023 observations; it does not follow the filters above. Tab to its chart and use arrow keys. T toggles text, S toggles tones after audio is allowed, and Ctrl + / (Mac: Command + /) opens help.</p>
-      <iframe id="maidr-frame" title="MAIDR full-census behavior benchmark" height="620" loading="lazy"></iframe>
+      <iframe id="maidr-frame" title="MAIDR full-census behavior benchmark" height="620"></iframe>
       <p class="small-note">MAIDR requires an internet connection. The local text and tables above remain available. <a href="https://maidr.ai/docs/CONTROLS.html">MAIDR controls</a>.</p>
     </details>
   </section>

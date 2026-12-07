@@ -49,3 +49,11 @@ The raw CSV is about 0.71 MiB. All tracked artifacts are below GitHub's 25 MiB b
 
 
 Five source ID values each occur twice (ten records); no complete rows are duplicates. All are retained. A stable snapshot row key S0001–S3023 is generated for map selection, and the original source ID remains available in detail cards and exports.
+
+
+## Public heatmap preparation
+
+The public map aggregates sightings into a fixed-origin square grid. Cell sides are approximately 50–250 ground meters, default 100 m; Web Mercator distances are corrected using the cosine of the full snapshot’s mean latitude. Fur color is a single selection; All fur colors is the combined overview. Nonempty cell counts use a light-to-dark version of the selected fur color (green for the combined overview). The numeric legend rescales to the largest count under the current filters and cell size. Blank cells do not establish animal absence. Clicking a cell selects its records; a drawn rectangle selects whole cells whose centers fall inside it. Changing cell size or a filter clears the spatial selection. The grid-cell menu is a keyboard equivalent.
+
+
+The public heatmap is rotated approximately 29 degrees to align the park’s long boundary vertically. The rotation is applied to both the boundary and sighting coordinates before grid aggregation, so the cells stay square. Original longitude/latitude are preserved. The compass indicates geographic north; north is not the top of this park-aligned view.

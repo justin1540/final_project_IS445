@@ -65,7 +65,8 @@ def load_data(root=ROOT):
 
 def payload(root=ROOT):
     raw, data, boundary = load_data(root)
-    return {'rows': data.to_dict('records'), 'boundary': boundary,
+    aligned, aligned_boundary, _ = park_aligned_coordinates(data, boundary)
+    return {'rows': aligned.to_dict('records'), 'boundary': aligned_boundary, 'grid': grid_metadata(data, boundary),
             'behaviors': BEHAVIORS, 'reactions': REACTIONS,
             'colors': COLORS, 'palette': PALETTE,
             'dates': sorted(data.date.unique().tolist()),
@@ -75,6 +76,86 @@ def payload(root=ROOT):
                       'date_min': data.date.min(), 'date_max': data.date.max(),
                       'observation_days': data.date.nunique(),
                       'sha256': hashlib.sha256((Path(root) / 'data/squirrel_observations.csv').read_bytes()).hexdigest()}}
+
+
+def park_aligned_coordinates(data, boundary):
+    """Rotate the longest straight park boundary edge onto the vertical axis.
+
+    Geographic source coordinates remain untouched; only display/grid
+    coordinates are rotated. Transforming before binning keeps the cells square.
+    """
+    edges = [(b['map_x']-a['map_x'], b['map_y']-a['map_y'])
+             for a,b in zip(boundary,boundary[1:]) if a['ring']==b['ring']]
+    dx,dy = max(edges,key=lambda v:math.hypot(*v))
+    if dy < 0:
+        dx,dy = -dx,-dy
+    angle = math.atan2(dx,dy)
+    c,s = math.cos(angle),math.sin(angle)
+    center_x = sum(p['map_x'] for p in boundary)/len(boundary)
+    center_y = sum(p['map_y'] for p in boundary)/len(boundary)
+    def turn(x,y):
+        x,y=x-center_x,y-center_y
+        return c*x-s*y,s*x+c*y
+    aligned = data.copy()
+    aligned[['map_x','map_y']] = pd.DataFrame([turn(x,y) for x,y in zip(data.map_x,data.map_y)],index=data.index)
+    outline = [{**point,**dict(zip(['map_x','map_y'],turn(point['map_x'],point['map_y'])))} for point in boundary]
+    return aligned,outline,math.degrees(angle)
+
+
+def grid_metadata(data, boundary):
+    aligned,outline,angle = park_aligned_coordinates(data,boundary)
+    xs = aligned.map_x.tolist() + [r['map_x'] for r in outline]
+    ys = aligned.map_y.tolist() + [r['map_y'] for r in outline]
+    return {'origin_x': min(xs), 'origin_y': min(ys), 'min_x': min(xs), 'max_x': max(xs),
+            'min_y': min(ys), 'max_y': max(ys),
+            'rotation_degrees':angle,
+            'ground_factor': math.cos(math.radians(float(data.lat.mean())))}
+
+
+def grid_counts(data, boundary, size=100, fur='all'):
+    """Fixed-origin square grid, with approximate ground-meter cell sizes.
+
+    Origin and latitude correction always use the full source snapshot, so
+    filtering fur color never shifts the grid. All rows remain represented.
+    """
+    grid = grid_metadata(data, boundary)
+    aligned,_,_ = park_aligned_coordinates(data,boundary)
+    frame = aligned if fur == 'all' else aligned[aligned.color == fur]
+    step = size / grid['ground_factor']
+    columns = ((frame.map_x - grid['origin_x']) / step).apply(math.floor)
+    lines = ((frame.map_y - grid['origin_y']) / step).apply(math.floor)
+    counts = pd.DataFrame({'column': columns, 'line': lines}).value_counts().rename('count').reset_index()
+    counts['x0'] = grid['origin_x'] + counts.column * step
+    counts['x1'] = counts.x0 + step
+    counts['y0'] = grid['origin_y'] + counts.line * step
+    counts['y1'] = counts.y0 + step
+    counts['cell_id'] = counts.column.astype(str) + ':' + counts.line.astype(str)
+    counts['cell_label'] = 'C' + (counts.column+1).astype(str) + ' · R' + (counts.line+1).astype(str)
+    return counts.sort_values(['line','column']).reset_index(drop=True)
+
+
+def heatmap_chart(data, boundary, size=100, fur='all', width=600, height=740):
+    cells = grid_counts(data, boundary, size, fur)
+    meta = grid_metadata(data, boundary)
+    pad = 250 / meta['ground_factor']
+    min_x, max_x = meta['min_x']-pad, meta['max_x']+pad
+    min_y, max_y = meta['min_y']-pad, meta['max_y']+pad
+    cx, cy = (min_x+max_x)/2, (min_y+max_y)/2
+    unit = max((max_x-min_x)/width, (max_y-min_y)/height) * 1.06
+    sx = alt.Scale(domain=[cx-unit*width/2, cx+unit*width/2], zero=False, nice=False)
+    sy = alt.Scale(domain=[cy-unit*height/2, cy+unit*height/2], zero=False, nice=False)
+    _,aligned_boundary,_ = park_aligned_coordinates(data,boundary)
+    outline = alt.Chart(pd.DataFrame(aligned_boundary)).mark_line(fill='#f4f7f3', stroke='#718d7a', strokeWidth=1.3).encode(
+        x=alt.X('map_x:Q', axis=None, scale=sx), y=alt.Y('map_y:Q', axis=None, scale=sy), detail='ring:N', order='order:Q')
+    palettes = {'all':['#eef5ef','#20634b'], 'Gray':['#eef2f4','#53656a'],
+                'Cinnamon':['#fcf0e3','#a04b24'], 'Black':['#f0f1f2','#252b31'], 'Not recorded':['#f1eaf7','#6c4b92']}
+    tiles = alt.Chart(cells).mark_rect(stroke='white', strokeWidth=.55, cornerRadius=1).encode(
+        x=alt.X('x0:Q', axis=None, scale=sx), x2='x1:Q',
+        y=alt.Y('y0:Q', axis=None, scale=sy), y2='y1:Q',
+        color=alt.Color('count:Q', title='Records per cell', scale=alt.Scale(domain=[0,max(1,int(cells['count'].max()))],range=palettes[fur]),
+                        legend=alt.Legend(orient='bottom',direction='horizontal',gradientLength=260,format='d')),
+        tooltip=['cell_label:N',alt.Tooltip('count:Q',title='Matching records')])
+    return (outline + tiles).properties(width=width,height=height,title=f'Central Park sightings · approximately {size} m grid')
 
 
 def behavior_rates(data):
@@ -144,7 +225,7 @@ def build_assets(root=ROOT):
         (root / directory).mkdir(parents=True, exist_ok=True)
     info = payload(root)
     (root / 'assets/json/squirrels.json').write_text(json.dumps(info, ensure_ascii=False, separators=(',', ':')) + '\n')
-    charts = {'map': map_chart(data, boundary), **contextual_charts(data), 'dashboard': notebook_dashboard(data, boundary)}
+    charts = {'map': heatmap_chart(data, boundary), **contextual_charts(data), 'dashboard': notebook_dashboard(data, boundary)}
     for name, chart in charts.items():
         chart.save(root / f'assets/json/{name}.json')
         if name != 'dashboard':

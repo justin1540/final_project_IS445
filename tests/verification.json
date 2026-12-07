@@ -1,5 +1,5 @@
 {
-  "url": "http://127.0.0.1:8510/assets/charts/explorer.html",
+  "url": "http://127.0.0.1:8512/final_project_IS445/",
   "checks": [
     {
       "case": "initial full census",
@@ -47,13 +47,58 @@
       "chart_rates_match_source": true
     },
     {
+      "case": "grid size 50 m preserves counts",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "grid size 250 m preserves counts",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "grid size 100 m preserves counts",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "keyboard grid-size adjustment",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "single cinnamon palette",
+      "n": 392,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "mouse grid-cell selection",
+      "n": 34,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "clear clicked cell",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "keyboard-equivalent grid cell",
+      "n": 34,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "clear keyboard cell",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
       "case": "real map rectangle drives linked charts",
-      "n": 864,
+      "n": 913,
       "chart_rates_match_source": true
     },
     {
       "case": "brush survives mobile resize",
-      "n": 864,
+      "n": 913,
       "chart_rates_match_source": true
     },
     {
@@ -63,7 +108,8 @@
     }
   ],
   "csv_download_matches": true,
-  "mouse_point_details": true,
+  "grid_counts_match_source": true,
+  "grid_cell_linking": true,
   "mobile_no_overflow": true,
   "audio_opt_in": true,
   "maidr_announcements": [
@@ -75,8 +121,12 @@
   ],
   "page_errors": [],
   "date": "2026-12-06",
-  "fresh_notebook_code_cells": 6,
-  "jekyll_build": "passed",
+  "notebook_fresh_code_cells": 7,
+  "orientation": "park-aligned upright; reaggregated after rotation",
+  "rotation_degrees": 28.942249440965117,
+  "maidr_reference_checked_independently": true,
+  "text_removals_verified": true,
+  "intro_paragraphs": 1,
   "physical_braille_tested": false,
   "voiceover_listening_tested": false
 }

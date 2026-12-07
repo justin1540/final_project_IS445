@@ -3,6 +3,6 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{ page.description | default: site.description | escape }}"><meta name="author" content="Yiwen Tu"><link rel="icon" href="data:,">
 <title>{{ page.name | default: site.title | escape }}</title>
-<link rel="stylesheet" href="{{ '/assets/css/article.css' | relative_url }}"><link rel="stylesheet" href="{{ '/assets/css/explorer.css' | relative_url }}">
-{% for js in page.custom_js %}<script defer src="{{ '/assets/js/' | relative_url }}{{ js }}.js"></script>{% endfor %}
+<link rel="stylesheet" href="{{ '/assets/css/article.css' | relative_url }}?v={{ site.time | date: '%s' }}"><link rel="stylesheet" href="{{ '/assets/css/explorer.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% for js in page.custom_js %}<script defer src="{{ '/assets/js/' | relative_url }}{{ js }}.js?v={{ site.time | date: '%s' }}"></script>{% endfor %}
 </head><body><a class="skip-link" href="#main-content">Skip to content</a><main id="main-content">{{ content }}</main><footer>Meet the Squirrels of Central Park · A data story by Yiwen Tu</footer></body></html>

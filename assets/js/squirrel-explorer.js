@@ -8,6 +8,7 @@
   const rows = data.rows, fields = data.behaviors, reactions = data.reactions;
   const views = {};
   let filtered = rows, selected = rows, bounds = null, currentId = '', page = 0;
+  let cells = [], cellId = '', pointerStart = null, gridTimer;
   let ignoreBrush = false, refreshQueue = Promise.resolve(), soundIndex = 0, audioContext;
   let resizeTimer, brushTimer;
   const pageSize = 12;
@@ -19,28 +20,63 @@
   const embedConfig = {renderer: 'svg', actions: false, tooltip: true};
   const common = {view: {stroke: null}, font: 'system-ui', axis: {labelFontSize: 13, titleFontSize: 14, titlePadding: 14, labelColor:'#334c40', titleColor:'#18332c', gridColor:'#e3ebe5'}, legend: {labelFontSize: 13, titleFontSize: 14, orient:'top'}};
 
+  function rowCell(row) {
+    const step=Number($('#cell-size').value)/data.grid.ground_factor;
+    const column=Math.floor((row.map_x-data.grid.origin_x)/step), line=Math.floor((row.map_y-data.grid.origin_y)/step);
+    return {id:`${column}:${line}`,column,line,step};
+  }
+  function buildGrid() {
+    const grid=new Map();
+    for(const row of filtered){
+      const key=rowCell(row);
+      if(!grid.has(key.id)){
+        const x0=data.grid.origin_x+key.column*key.step, y0=data.grid.origin_y+key.line*key.step;
+        grid.set(key.id,{cell_id:key.id,cell_label:`C${key.column+1} · R${key.line+1}`,column:key.column,line:key.line,
+          x0,x1:x0+key.step,y0,y1:y0+key.step,cx:x0+key.step/2,cy:y0+key.step/2,count:0,
+          cell_size:Number($('#cell-size').value)});
+      }
+      grid.get(key.id).count++;
+    }
+    cells=[...grid.values()].sort((a,b)=>a.line-b.line||a.column-b.column);
+    if(cellId&&!grid.has(cellId))cellId='';
+    const inArea=cell=>!bounds||(cell.cx>=bounds.x[0]&&cell.cx<=bounds.x[1]&&cell.cy>=bounds.y[0]&&cell.cy<=bounds.y[1]);
+    cells.forEach(cell=>{cell.hasSelection=Boolean(bounds||cellId);cell.active=inArea(cell)&&(!cellId||cell.cell_id===cellId);});
+    const selectedCells=new Set(cells.filter(cell=>cell.active).map(cell=>cell.cell_id));
+    selected=filtered.filter(row=>selectedCells.has(rowCell(row).id));
+  }
+
   function mapSpec() {
     const width = Math.max(220, Math.floor($('#park-map').clientWidth - 12));
-    const height = innerWidth < 650 ? 410 : 510;
-    const coordinates = [...data.boundary, ...rows];
-    const xs = coordinates.map(row => row.map_x), ys = coordinates.map(row => row.map_y);
-    const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+    const height = innerWidth < 650 ? 540 : 760;
+    const padding=250/data.grid.ground_factor;
+    const minX=data.grid.min_x-padding, maxX=data.grid.max_x+padding,
+      minY=data.grid.min_y-padding, maxY=data.grid.max_y+padding;
     const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
     const unit=Math.max((maxX-minX)/width,(maxY-minY)/height)*1.06;
-    const x={field:'map_x',type:'quantitative',axis:null,scale:{domain:[cx-unit*width/2,cx+unit*width/2],zero:false,nice:false}};
-    const y={field:'map_y',type:'quantitative',axis:null,scale:{domain:[cy-unit*height/2,cy+unit*height/2],zero:false,nice:false}};
+    const xScale={domain:[cx-unit*width/2,cx+unit*width/2],zero:false,nice:false};
+    const yScale={domain:[cy-unit*height/2,cy+unit*height/2],zero:false,nice:false};
+    const fur=$('#fur-color').value;
+    const palette={all:['#eef5ef','#20634b'],Gray:['#eef2f4','#53656a'],Cinnamon:['#fcf0e3','#a04b24'],Black:['#f0f1f2','#252b31'],'Not recorded':['#f1eaf7','#6c4b92']}[fur];
+    const maxCount=Math.max(1,...cells.map(c=>c.count));
+    const legendValues=[...new Set([0,Math.ceil(maxCount/4),Math.ceil(maxCount/2),Math.ceil(3*maxCount/4),maxCount])];
+    $('#distance-bar').style.width=`${200/data.grid.ground_factor/unit}px`;
     return {$schema:'https://vega.github.io/schema/vega-lite/v5.json',width,height,padding:3,
-      description:'Central Park boundary with squirrel observation marks. Drag a rectangle to select; use the Park section menu as a keyboard alternative.',
-      datasets:{observations:filtered},layer:[
-        {data:{values:data.boundary},mark:{type:'line',fill:'#e4efe7',stroke:'#718d7a',strokeWidth:1.3},encoding:{x,y,detail:{field:'ring',type:'nominal'},order:{field:'order',type:'quantitative'}}},
-        {data:{name:'observations'},params:[{name:'park_brush',select:{type:'interval',encodings:['x','y'],clear:'dblclick'}}],
-          mark:{type:'point',filled:true,size:32,stroke:'white',strokeWidth:.35},encoding:{x,y,
-            color:{field:'color',type:'nominal',scale:{domain:data.colors,range:data.palette},legend:null},
-            shape:{field:'color',type:'nominal',scale:{domain:data.colors,range:['circle','triangle-up','square','diamond']},legend:null},
-            opacity:{condition:{param:'park_brush',value:.87},value:.14},
-            tooltip:[{field:'id',title:'Observation'},{field:'source_id',title:'Source ID'},{field:'date',title:'Date'},{field:'shift',title:'Session'},
-              {field:'color',title:'Fur color'},{field:'age',title:'Age'},{field:'hectare',title:'Hectare'},
-              {field:'Foraging',title:'Foraging'},{field:'Climbing',title:'Climbing'}]}}
+      description:'Central Park grid heatmap. Darker cells contain more matching sighting records. Click a cell or drag a rectangle to select whole cells; the grid-cell menu is a keyboard alternative.',
+      datasets:{grid_cells:cells},layer:[
+        {data:{values:data.boundary},mark:{type:'line',fill:'#f4f7f3',stroke:'#718d7a',strokeWidth:1.3},encoding:{
+          x:{field:'map_x',type:'quantitative',axis:null,scale:xScale},y:{field:'map_y',type:'quantitative',axis:null,scale:yScale},
+          detail:{field:'ring',type:'nominal'},order:{field:'order',type:'quantitative'}}},
+        {data:{name:'grid_cells'},params:[{name:'park_brush',select:{type:'interval',encodings:['x','y'],clear:'dblclick'}}],
+          mark:{type:'rect',cornerRadius:1},encoding:{
+            x:{field:'x0',type:'quantitative',axis:null,scale:xScale},x2:{field:'x1'},
+            y:{field:'y0',type:'quantitative',axis:null,scale:yScale},y2:{field:'y1'},
+            color:{field:'count',type:'quantitative',title:'Records per cell',scale:{domain:[0,maxCount],range:palette,clamp:true},
+              legend:{orient:'bottom',direction:'horizontal',gradientLength:Math.min(300,width-40),gradientThickness:12,values:legendValues,format:'d',titleFontSize:14,labelFontSize:13}},
+            opacity:{condition:{test:'datum.active',value:1},value:.22},
+            stroke:{condition:{test:'datum.active && datum.hasSelection',value:'#18332c'},value:'white'},
+            strokeWidth:{condition:{test:'datum.active && datum.hasSelection',value:1.4},value:.55},
+            tooltip:[{field:'cell_label',title:'Grid cell'},{field:'count',type:'quantitative',title:'Matching records',format:'d'},
+              {field:'cell_size',type:'quantitative',title:'Approximate cell side (m)',format:'d'}]}}
       ],config:common};
   }
 
@@ -80,32 +116,32 @@
       },config:common};
   }
   function readFilters() {
-    const colors=[...root.querySelectorAll('input[name=fur]:checked')].map(input=>input.value);
-    return {colors,shift:$('#session').value,behavior:$('#behavior').value,region:$('#region').value,
+    return {fur:$('#fur-color').value,cell_size:Number($('#cell-size').value),shift:$('#session').value,behavior:$('#behavior').value,region:$('#region').value,
       date:$('#date').value,age:$('#age').value,location:$('#location').value};
   }
   function applyFilters() {
     const f=readFilters();
-    filtered=rows.filter(row=>f.colors.includes(row.color)&&
+    filtered=rows.filter(row=>(f.fur==='all'||row.color===f.fur)&&
       (f.shift==='all'||row.shift===f.shift)&&(f.behavior==='all'||row[f.behavior]===true)&&
       ['region','date','age','location'].every(key=>f[key]==='all'||row[key]===f[key]));
-    selected=bounds ? filtered.filter(row=>row.map_x>=bounds.x[0]&&row.map_x<=bounds.x[1]&&row.map_y>=bounds.y[0]&&row.map_y<=bounds.y[1]) : filtered;
+    buildGrid();
   }
   function description() {
     const f=readFilters(), parts=[];
-    if(f.colors.length!==4) parts.push(f.colors.length?f.colors.join(', '):'no fur colors');
+    if(f.fur!=='all') parts.push(f.fur+' fur');
     if(f.shift!=='all') parts.push(label(f.shift));
     if(f.behavior!=='all') parts.push(label(f.behavior));
     if(f.region!=='all') parts.push(`${f.region.toLowerCase()} section`);
     if(f.date!=='all') parts.push(f.date);
     if(f.age!=='all') parts.push(f.age);
     if(f.location!=='all') parts.push(f.location);
-    if(bounds) parts.push('drawn map area');
+    if(bounds) parts.push('drawn grid cells');
+    if(cellId) parts.push(cells.find(cell=>cell.cell_id===cellId)?.cell_label||'selected grid cell');
     return parts.length?parts.join(' · '):'all colors, sessions and sections';
   }
   function renderRecord() {
     const row=selected.find(row=>row.id===currentId);
-    if(!row){$('#record-detail').innerHTML='<p class="empty-note">Choose a map mark or an observation record to read its field note.</p>';return;}
+    if(!row){$('#record-detail').innerHTML='<p class="empty-note">Choose an observation record to read its field note.</p>';return;}
     const activities=fields.filter(field=>row[field]).map(label), responses=reactions.filter(field=>row[field]).map(label);
     const note=row.note||row.other_activity||row.other_interaction;
     $('#record-detail').innerHTML=`<h4>${escape(row.id)}</h4><span class="record-color">${escape(row.color)} fur</span>
@@ -126,6 +162,7 @@
     $('#sound-play').disabled=!$('#allow-sound').checked||!selected.length;
   }
   function renderText() {
+    $('#cell-size-value').textContent=`${$('#cell-size').value} m × ${$('#cell-size').value} m`;
     $('#selection-summary').textContent=`${number(selected.length)} of ${number(rows.length)} observations selected (${pct(selected.length/rows.length)}): ${description()}.${selected.length?'':' No matching observations; reset or widen the selection.'}`;
     if(!selected.some(row=>row.id===currentId)) currentId='';
     $('#record-picker').innerHTML='<option value="">Choose a record</option>'+selected.map(row=>`<option value="${escape(row.id)}">${escape(row.id)} · ${row.color}</option>`).join('');
@@ -138,7 +175,12 @@
     $('#reaction-table tbody').innerHTML=rr.map(row=>`<tr><th scope="row">${row.reaction}</th><td>${label(row.shift)}</td><td>${row.count} / ${number(row.n)}</td><td>${pct(row.rate)}</td></tr>`).join('');
     const am=selected.filter(row=>row.shift==='AM').length, pm=selected.filter(row=>row.shift==='PM').length;
     $('#session-summary').textContent=`Selected denominators: morning n = ${number(am)}; late afternoon n = ${number(pm)}. N/A means no matching observations in that session. Responses can overlap and need not sum to 100%.`;
-    $('#clear-area').disabled=!bounds;
+    $('#cell-picker').innerHTML='<option value="">All occupied cells</option>'+(bounds?'<option value="brush" disabled>Drawn grid cells</option>':'')+
+      cells.map(cell=>`<option value="${cell.cell_id}">${cell.cell_label} · ${cell.count} record${cell.count===1?'':'s'}</option>`).join('');
+    $('#cell-picker').value=bounds?'brush':cellId;
+    $('#grid-summary').textContent=`${number(cells.length)} occupied cells · ${$('#cell-size').value} m grid`;
+    $('#grid-table tbody').innerHTML=cells.length?cells.map(cell=>`<tr><th scope="row">${cell.cell_label}</th><td>${cell.count}</td><td>${cell.active?'Included':'Outside selection'}</td></tr>`).join(''):'<tr><td colspan="3">No cells contain matching observations.</td></tr>';
+    $('#clear-area').disabled=!bounds&&!cellId;
     root.dataset.selectedCount=String(selected.length);
   }
   async function updateCharts() {
@@ -148,7 +190,8 @@
   function queueRefresh(changeMap=false) {
     refreshQueue=refreshQueue.then(async()=>{
       applyFilters();page=0;
-      if(changeMap){ignoreBrush=true;views.map.data('park_brush_store',[]);await views.map.change('observations',vega.changeset().remove(()=>true).insert(filtered)).runAsync();ignoreBrush=false;}
+      if(changeMap)await redrawMap();
+      else {ignoreBrush=true;if(!bounds)views.map.data('park_brush_store',[]);await views.map.change('grid_cells',vega.changeset().remove(()=>true).insert(cells)).runAsync();ignoreBrush=false;}
       renderText();await updateCharts();
     }).catch(error=>{ignoreBrush=false;reportError(error);});
     return refreshQueue;
@@ -157,17 +200,34 @@
     views.map.addSignalListener('park_brush',(_,value)=>{
       if(ignoreBrush)return;
       clearTimeout(brushTimer);brushTimer=setTimeout(()=>{
-        bounds=value?.map_x&&value?.map_y?{x:[...value.map_x].sort((a,b)=>a-b),y:[...value.map_y].sort((a,b)=>a-b)}:null;
+        bounds=value?.x0&&value?.y0?{x:[...value.x0].sort((a,b)=>a-b),y:[...value.y0].sort((a,b)=>a-b)}:null;
+        if(bounds)cellId='';
         queueRefresh();
       },70);
     });
-    views.map.addEventListener('click',(_,item)=>{
-      const id=item?.datum?.id;
-      if(id&&selected.some(row=>row.id===id)){currentId=id;$('#record-picker').value=id;renderRecord();}
-    });
+    const surface=$('#park-map svg');
+    surface.addEventListener('pointerdown',event=>{
+      pointerStart={x:event.clientX,y:event.clientY,id:event.target.__data__?.datum?.cell_id};
+    },true);
+    surface.addEventListener('pointerup',event=>{
+      const id=pointerStart?.id;
+      if(!id||Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>5)return;
+      clearTimeout(brushTimer);bounds=null;cellId=cellId===id?'':id;queueRefresh();
+    },true);
+    views.map.addEventListener('dblclick',()=>{clearSpatial();queueRefresh();});
+  }
+  async function redrawMap() {
+    ignoreBrush=true;
+    views.map?.finalize();
+    views.map=(await vegaEmbed($('#park-map'),mapSpec(),embedConfig)).view;
+    if(bounds){views.map.signal('park_brush_x',bounds.x.map(views.map.scale('x')));views.map.signal('park_brush_y',bounds.y.map(views.map.scale('y')).sort((a,b)=>a-b));await views.map.runAsync();}
+    ignoreBrush=false;attachMapEvents();
+  }
+  function clearSpatial() {
+    clearTimeout(brushTimer);bounds=null;cellId='';
   }
   function reset() {
-    $('#squirrel-filters').reset();bounds=null;currentId='';page=0;
+    $('#squirrel-filters').reset();clearSpatial();currentId='';page=0;
   }
   function playTone() {
     if(!$('#allow-sound').checked||!selected.length)return;
@@ -179,16 +239,23 @@
   }
   function reportError(error){console.error(error);$('#map-error').hidden=false;$('#map-error').textContent='A chart could not be drawn. The selected observations and data tables remain available.';root.dataset.chartError=String(error);}
   async function initialize() {
+    $('#north-arrow').style.transform=`rotate(${-data.grid.rotation_degrees}deg)`;
+    $('#north-indicator').setAttribute('aria-label',`Geographic north points ${Math.round(data.grid.rotation_degrees)} degrees to the left of the top of this park-aligned view`);
     data.dates.forEach(date=>{const option=document.createElement('option');option.value=date;option.textContent=date;$('#date').append(option);});
-    renderText();
+    applyFilters();renderText();
     const rendered=await Promise.all([vegaEmbed($('#park-map'),mapSpec(),embedConfig),vegaEmbed($('#behavior-chart'),behaviorSpec(),embedConfig),vegaEmbed($('#reaction-chart'),reactionSpec(),embedConfig)]);
     [views.map,views.behavior,views.reaction]=rendered.map(result=>result.view);attachMapEvents();
-    $('#squirrel-filters').addEventListener('change',()=>{bounds=null;queueRefresh(true);});
+    $('#squirrel-filters').addEventListener('change',event=>{if(event.target.id==='cell-size')return;clearSpatial();queueRefresh(true);});
+    $('#cell-size').addEventListener('input',()=>{
+      $('#cell-size-value').textContent=`${$('#cell-size').value} m × ${$('#cell-size').value} m`;
+      clearTimeout(gridTimer);gridTimer=setTimeout(()=>{clearSpatial();queueRefresh(true);},120);
+    });
     $('#reset-filters').addEventListener('click',()=>{reset();queueRefresh(true);});
-    $('#clear-area').addEventListener('click',()=>{bounds=null;queueRefresh(true);});
+    $('#clear-area').addEventListener('click',()=>{clearSpatial();queueRefresh();});
+    $('#cell-picker').addEventListener('change',event=>{clearSpatial();cellId=event.target.value;queueRefresh();});
     root.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
       reset();const preset=button.dataset.preset;
-      if(preset==='black')root.querySelectorAll('input[name=fur]').forEach(input=>input.checked=input.value==='Black');
+      if(preset==='black')$('#fur-color').value='Black';
       if(preset==='foraging')$('#behavior').value='Foraging';
       if(preset==='approaches')$('#behavior').value='Approaches';
       queueRefresh(true);
@@ -211,15 +278,12 @@
     });
     window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
       refreshQueue=refreshQueue.then(async()=>{
-        const savedBounds=bounds; ignoreBrush=true;
-        views.map.finalize();views.behavior.finalize();views.reaction.finalize();
-        const rendered=await Promise.all([vegaEmbed($('#park-map'),mapSpec(),embedConfig),vegaEmbed($('#behavior-chart'),behaviorSpec(),embedConfig),vegaEmbed($('#reaction-chart'),reactionSpec(),embedConfig)]);
-        [views.map,views.behavior,views.reaction]=rendered.map(result=>result.view);
-        if(savedBounds){views.map.signal('park_brush_x',savedBounds.x.map(views.map.scale('x')));views.map.signal('park_brush_y',savedBounds.y.map(views.map.scale('y')).sort((a,b)=>a-b));await views.map.runAsync();}
-        bounds=savedBounds;ignoreBrush=false;attachMapEvents();renderText();
+        await redrawMap();views.behavior.finalize();views.reaction.finalize();
+        const rendered=await Promise.all([vegaEmbed($('#behavior-chart'),behaviorSpec(),embedConfig),vegaEmbed($('#reaction-chart'),reactionSpec(),embedConfig)]);
+        [views.behavior,views.reaction]=rendered.map(result=>result.view);renderText();
       }).catch(reportError);
     },180);});
-    window.SquirrelExplorer={views,data,getState:()=>({filters:readFilters(),bounds,selectedIds:selected.map(row=>row.id),n:selected.length,currentId}),
+    window.SquirrelExplorer={views,data,getGrid:()=>cells,getState:()=>({filters:readFilters(),bounds,cellId,selectedIds:selected.map(row=>row.id),n:selected.length,currentId}),
       whenIdle:()=>refreshQueue};
     root.dataset.ready='true';
   }
