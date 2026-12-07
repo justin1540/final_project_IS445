@@ -2,6 +2,7 @@ from pathlib import Path
 import argparse
 import json
 import math
+import re
 import sys
 from playwright.sync_api import sync_playwright, expect
 
@@ -27,6 +28,14 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
     page=browser.new_page(viewport={'width':1280,'height':1000},accept_downloads=True)
     errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+    page.on('console',lambda message:errors.append(message.text) if message.type=='error' and message.text.startswith('ERROR ') else None)
+    page.add_init_script("""window.testChartAudio={contexts:[],starts:0};
+    const NativeAudio=window.AudioContext;
+    window.AudioContext=class extends NativeAudio {
+      constructor(...args){super(...args);window.testChartAudio.contexts.push(this);}
+      createOscillator(){const node=super.createOscillator(),start=node.start.bind(node);
+        node.start=(...args)=>{window.testChartAudio.starts++;return start(...args);};return node;}
+    };""")
     response=page.goto(args.url,wait_until='domcontentloaded',timeout=90000)
     assert response.status==200
     if args.iframe:
@@ -61,8 +70,13 @@ with sync_playwright() as p:
         assert all(cell['count']==reference.get(cell['cell_id'],0) for cell in grid)
         assert all(grid_meta['park_min_x']<=cell['cx']<=grid_meta['park_max_x'] and grid_meta['park_min_y']<=cell['cy']<=grid_meta['park_max_y'] for cell in grid)
         values=frame.evaluate('window.SquirrelExplorer.views.behavior.data("behavior_rates").map(({behavior,group,count,n,rate})=>({behavior,group,count,n,rate}))')
+        behavior_state=frame.evaluate('SquirrelExplorer.getBehaviorState()')
+        behavior_expected=data
+        if behavior_state['filters']['fur']!='all':behavior_expected=behavior_expected[behavior_expected.color==behavior_state['filters']['fur']]
+        if behavior_state['filters']['shift']!='all':behavior_expected=behavior_expected[behavior_expected['shift']==behavior_state['filters']['shift']]
+        assert sorted(behavior_state['ids'])==sorted(behavior_expected.id.tolist())
         for row in values:
-            d=expected if row['group']=='Selected observations' else data
+            d=behavior_expected if row['group']=='Filtered observations' else data
             assert row['n']==len(d)
             assert row['count']==int(d[row['behavior']].sum())
             if len(d):assert math.isclose(row['rate'],d[row['behavior']].mean(),abs_tol=1e-10)
@@ -81,43 +95,107 @@ with sync_playwright() as p:
         print(name,len(expected),flush=True)
         return state
     check('initial full census',data)
-    assert not frame.locator('#allow-sound').is_checked()
+    expect(frame.locator('#behavior-filters select')).to_have_count(2)
+    frame.locator('#behavior-fur').select_option('Black')
+    frame.locator('#behavior-session').select_option('AM')
+    check('independent behavior filters leave map unchanged',data)
+    expect(frame.locator('#behavior-summary')).to_contain_text('51 filtered observations')
+    frame.locator('[data-preset=foraging]').click()
+    check('map behavior filter does not change contextual group',data[data.Foraging])
+    expect(frame.locator('#behavior-fur')).to_have_value('Black')
+    expect(frame.locator('#behavior-session')).to_have_value('AM')
+    frame.locator('#reset-filters').click()
+    check('map reset keeps independent contextual filters',data)
+    for fur,shift in [('Black','PM'),('Cinnamon','AM'),('Not recorded','PM'),('all','AM')]:
+        frame.locator('#behavior-fur').select_option(fur)
+        frame.locator('#behavior-session').select_option(shift)
+        check(f'independent behavior group {fur} {shift}',data)
+    frame.locator('#behavior-fur').select_option('all')
+    frame.locator('#behavior-session').select_option('all')
+    check('context returns to full census independently',data)
+    assert not frame.locator('#enable-behavior-maidr').is_checked()
     expect(frame.locator('#fur-color')).to_have_count(1)
     assert frame.locator('input[name=fur]').count()==0
     assert frame.locator('#region').count()==0
     assert frame.locator('#north-indicator').count()==0
+    assert frame.locator('#park-map g.mark-text.role-mark text').count()==0
+    assert frame.locator('#pan-mode').count()==0
+    expect(frame.locator('#zoom-fit')).to_have_text('Reset view')
+    expect(frame.locator('#map-scroll')).to_be_disabled()
+    assert frame.evaluate('SquirrelExplorer.getCellAudioState().contextCreated') is False
     initial_grid=frame.evaluate('SquirrelExplorer.getGrid()')
     assert len(initial_grid)==378
     assert '9:5' not in {c['cell_id'] for c in initial_grid}
     empty_cell=next(c for c in initial_grid if c['count']==0)
     frame.locator('#cell-picker').select_option(empty_cell['cell_id'])
     check('select zero-count cell',data.iloc[:0])
-    expect(frame.locator('#behavior-table')).to_contain_text('N/A')
+    expect(frame.locator('#reaction-table')).to_contain_text('N/A')
     frame.locator('#clear-area').click();check('clear zero-count cell',data)
-    # The independent fixed reference is checked on initial load; then the linked grid is exercised.
+    # MAIDR attaches to this visible chart, with the same filtered percentages.
     maidr_values=[]
+    expect(frame.locator('#maidr-explorer, #maidr-frame, #sound-explorer')).to_have_count(0)
+    expect(frame.locator('#enable-behavior-maidr')).not_to_be_checked()
+    assert frame.evaluate('testChartAudio.contexts.length')==0
+    assert frame.locator('#behavior-section #enable-behavior-maidr').count()==1
+    expect(frame.locator('.behavior-accessibility > p')).to_have_count(1)
+    expect(frame.locator('#behavior-maidr-help #behavior-maidr-status')).to_have_count(1)
     if not args.skip_maidr:
-        # Test the independent, fixed reference in its own document. The linked
-        # dashboard and responsive layout are exercised separately below.
-        reference=browser.new_page(viewport={'width':900,'height':800})
-        reference.set_content(frame.locator('#maidr-document').evaluate('el=>JSON.parse(el.textContent)'),wait_until='load',timeout=90000)
-        entry=reference.locator('[tabindex="0"][role="img"]')
-        expect(entry).to_be_visible(timeout=90000)
-        reference.wait_for_timeout(1200)
-        entry.focus()
-        for index in range(5):
-            reference.keyboard.press('ArrowRight' if index==0 else 'ArrowDown')
-            announcement=reference.locator('[aria-live="assertive"]').first
-            expect(announcement).to_contain_text(BEHAVIORS[index],timeout=10000)
-            text=announcement.inner_text()
-            assert str(round(data[BEHAVIORS[index]].mean()*100,2)) in text,text
-            maidr_values.append(text)
-        assert reference.evaluate('squirrelAudio.contexts.every(c=>c.squirrelGate.gain.value===0)')
-        reference.locator('#allow-benchmark-sound').check()
-        assert reference.evaluate('squirrelAudio.enabled && squirrelAudio.contexts.every(c=>c.squirrelGate.gain.value===1)')
-        reference.locator('#allow-benchmark-sound').uncheck()
-        reference.close()
-        page.bring_to_front()
+        def enter_maidr():
+            entry=frame.locator('#behavior-chart [tabindex="0"][role="img"]')
+            expect(entry).to_be_visible()
+            entry.focus();page.wait_for_timeout(200)
+            return entry
+        def read_maidr(expected_data):
+            enter_maidr()
+            for index,behavior in enumerate(BEHAVIORS):
+                page.keyboard.press('ArrowRight' if index==0 else 'ArrowDown')
+                announcement=frame.locator('#behavior-chart [aria-live="assertive"]').first
+                expect(announcement).to_contain_text(behavior)
+                expect(announcement).to_contain_text('Filtered observations')
+                assert math.isclose(float(re.search(r'share of observations is ([0-9.]+)%',announcement.inner_text()).group(1)),round(expected_data[behavior].mean()*100,2),abs_tol=.005),announcement.inner_text()
+                expect(announcement).to_contain_text(f'share of full census is {data[behavior].mean()*100:.2f}%')
+                assert 'Observation group is' not in announcement.inner_text()
+                expect(frame.locator('#behavior-chart article p').filter(has_text='Recorded behavior is').first).to_have_text(announcement.inner_text())
+                maidr_values.append(announcement.inner_text())
+                page.keyboard.press('ArrowRight')
+                expect(announcement).to_contain_text('Full census')
+                assert math.isclose(float(re.search(r'share of observations is ([0-9.]+)%',announcement.inner_text()).group(1)),round(data[behavior].mean()*100,2),abs_tol=.005),announcement.inner_text()
+                expect(announcement).to_contain_text(f'share of full census is {data[behavior].mean()*100:.2f}%')
+                assert 'Observation group is' not in announcement.inner_text()
+                expect(frame.locator('#behavior-chart article p').filter(has_text='Recorded behavior is').first).to_have_text(announcement.inner_text())
+                maidr_values.append(announcement.inner_text())
+                page.keyboard.press('ArrowLeft')
+        frame.locator('#enable-behavior-maidr').check();wait()
+        read_maidr(data)
+        assert frame.evaluate('testChartAudio.starts')>0
+        # S controls the actual MAIDR sound, without a second reference chart.
+        page.keyboard.press('S');page.wait_for_timeout(350)
+        starts=frame.evaluate('testChartAudio.starts')
+        page.keyboard.press('ArrowUp');page.wait_for_timeout(350)
+        assert frame.evaluate('testChartAudio.starts')==starts
+        page.keyboard.press('S');page.keyboard.press('ArrowUp');page.wait_for_timeout(350)
+        assert frame.evaluate('testChartAudio.starts')>starts
+        frame.locator('#behavior-fur').select_option('Black')
+        frame.locator('#behavior-session').select_option('AM');wait()
+        read_maidr(data[(data.color=='Black')&(data['shift']=='AM')])
+        check('MAIDR reads independently filtered actual chart',data)
+        frame.locator('#behavior-session').select_option('PM');wait()
+        read_maidr(data[(data.color=='Black')&(data['shift']=='PM')])
+        # Repeated filters do not accumulate wrappers, and resizing preserves opt-in.
+        assert frame.locator('#behavior-chart article').count()==1
+        page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(650);wait()
+        read_maidr(data[(data.color=='Black')&(data['shift']=='PM')])
+        assert frame.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+        frame.locator('#enable-behavior-maidr').uncheck();wait()
+        expect(frame.locator('#behavior-chart article')).to_have_count(0)
+        expect(frame.locator('#behavior-chart svg')).to_have_count(1)
+        assert frame.evaluate('testChartAudio.contexts.every(context=>context.state==="closed")')
+        frame.locator('#enable-behavior-maidr').check();wait()
+        read_maidr(data[(data.color=='Black')&(data['shift']=='PM')])
+        frame.locator('#enable-behavior-maidr').uncheck();wait()
+        page.set_viewport_size({'width':1280,'height':1000});page.wait_for_timeout(650);wait()
+        frame.locator('#behavior-fur').select_option('all')
+        frame.locator('#behavior-session').select_option('all');wait()
     frame.locator('[data-preset=black]').click()
     check('black fur preset',data[data.color=='Black'])
     frame.locator('#session').select_option('AM')
@@ -130,7 +208,7 @@ with sync_playwright() as p:
     frame.locator('#date').select_option('2018-10-20')
     frame.locator('#age').select_option('Juvenile')
     check('empty selection',data.iloc[:0])
-    expect(frame.locator('#behavior-table')).to_contain_text('N/A')
+    expect(frame.locator('#reaction-table')).to_contain_text('N/A')
     frame.locator('#reset-filters').click();wait()
     frame.locator('#date').select_option('2018-10-19')
     frame.locator('#age').select_option('Juvenile')
@@ -140,7 +218,7 @@ with sync_playwright() as p:
     frame.locator('#reset-filters').click();wait()
     frame.locator('[data-preset=foraging]').click()
     check('foraging preset',data[data.Foraging])
-    expect(frame.locator('#behavior-table tbody tr').first).to_contain_text('100.0%')
+    expect(frame.locator('#behavior-table tbody tr').first).to_contain_text('47.5%')
     frame.locator('[data-preset=approaches]').click()
     check('human response preset',data[data.Approaches])
     frame.locator('.field-card summary').click()
@@ -177,8 +255,51 @@ with sync_playwright() as p:
     frame.locator('#park-map g.mark-rect.role-mark path').nth(index).click(force=True);page.wait_for_timeout(140)
     expected_cell=data[data.map_x.ge(target['x0'])&data.map_x.lt(target['x1'])&data.map_y.ge(target['y0'])&data.map_y.lt(target['y1'])]
     check('mouse grid-cell selection',expected_cell)
+    frame.locator('#behavior-fur').select_option('Black')
+    frame.locator('#behavior-session').select_option('PM')
+    check('context filters do not change a selected map cell',expected_cell)
+    frame.locator('#behavior-fur').select_option('all')
+    frame.locator('#behavior-session').select_option('all');wait()
+    assert frame.evaluate('SquirrelExplorer.getCellAudioState().contextCreated') is False
+    frame.locator('#cell-accessibility summary').click()
+    assert not frame.locator('#allow-cell-sound').is_checked()
+    frame.locator('#allow-cell-sound').check()
+    frame.wait_for_function('SquirrelExplorer.getCellAudioState().contextState === "running"')
+    frame.locator('#park-map g.mark-rect.role-mark path').nth(index).click(force=True);page.wait_for_timeout(140);wait()
+    tone=frame.evaluate('SquirrelExplorer.getCellAudioState().lastTone')
+    assert tone['count']==target['count'] and math.isclose(tone['frequency'],880),tone
+    check('enabled map click plays count-based tone',data)
+    frame.locator('#cell-picker').select_option(empty_cell['cell_id']);wait()
+    tone=frame.evaluate('SquirrelExplorer.getCellAudioState().lastTone')
+    assert tone['count']==0 and math.isclose(tone['frequency'],220),tone
+    check('keyboard zero cell plays lowest tone',data.iloc[:0])
+    frame.locator('#cell-picker').select_option(target['cell_id']);wait()
+    before_play=frame.evaluate('SquirrelExplorer.getCellAudioState().lastTone.playedAt')
+    frame.locator('#play-cell-sound').click()
+    assert frame.evaluate('SquirrelExplorer.getCellAudioState().lastTone.playedAt')>before_play
+    frame.locator('#allow-cell-sound').uncheck()
+    muted_time=frame.evaluate('SquirrelExplorer.getCellAudioState().lastTone.playedAt')
+    frame.locator('#cell-picker').select_option(empty_cell['cell_id']);wait()
+    assert frame.evaluate('SquirrelExplorer.getCellAudioState().lastTone.playedAt')==muted_time
+    assert frame.evaluate('SquirrelExplorer.getCellAudioState().enabled') is False
+    frame.locator('#cell-picker').select_option(target['cell_id']);wait()
+    check('muting cell tones preserves normal selection',expected_cell)
     frame.locator('#clear-area').click();check('clear clicked cell',data)
     frame.locator('#cell-picker').select_option(target['cell_id']);check('keyboard-equivalent grid cell',expected_cell)
+    tile_width=frame.evaluate('''()=>{const c=SquirrelExplorer.getGrid().find(c=>c.cell_id===SquirrelExplorer.getState().cellId),s=SquirrelExplorer.views.map.scale('x');return s(c.x1)-s(c.x0)}''')
+    frame.locator('#zoom-in').focus();page.keyboard.press('Enter');wait()
+    check('zoom preserves selected records and counts',expected_cell)
+    assert frame.evaluate('SquirrelExplorer.getState().zoom')==1.5
+    zoomed_width=frame.evaluate('''()=>{const c=SquirrelExplorer.getGrid().find(c=>c.cell_id===SquirrelExplorer.getState().cellId),s=SquirrelExplorer.views.map.scale('x');return s(c.x1)-s(c.x0)}''')
+    assert math.isclose(zoomed_width/tile_width,1.5,rel_tol=1e-8)
+    frame.locator('#park-map').focus()
+    old_view=frame.evaluate('SquirrelExplorer.getState().viewport')
+    page.keyboard.press('ArrowUp');wait()
+    assert frame.evaluate('SquirrelExplorer.getState().viewport')!=old_view
+    check('keyboard pan preserves cell selection',expected_cell)
+    frame.locator('#zoom-out').click();wait()
+    assert frame.evaluate('SquirrelExplorer.getState().zoom')==1
+    frame.locator('#zoom-fit').click();wait()
     frame.locator('#clear-area').click();check('clear keyboard cell',data)
     # A real mouse drag must drive all charts, beyond dropdown-only interaction.
     map_svg=frame.locator('#park-map svg');map_svg.scroll_into_view_if_needed()
@@ -187,7 +308,7 @@ with sync_playwright() as p:
     ox,oy=plot['origin'];x1=box['x']+ox+plot['w']*.22;y1=box['y']+oy+plot['h']*.28
     x2=box['x']+ox+plot['w']*.78;y2=box['y']+oy+plot['h']*.65
     page.mouse.move(x1,y1);page.mouse.down();page.mouse.move(x2,y2,steps=18);page.mouse.up();page.wait_for_timeout(220)
-    state=frame.evaluate('window.SquirrelExplorer.getState()');bounds=state['bounds'];assert bounds,state
+    state=frame.evaluate('window.SquirrelExplorer.getState()');bounds=state['bounds'];assert bounds,{k:v for k,v in state.items() if k!='selectedIds'}
     grid=frame.evaluate('SquirrelExplorer.getGrid()')
     ids={c['cell_id'] for c in grid if bounds['x'][0]<=c['cx']<=bounds['x'][1] and bounds['y'][0]<=c['cy']<=bounds['y'][1]}
     step=100/grid_meta['ground_factor']
@@ -196,18 +317,28 @@ with sync_playwright() as p:
     brushed=data[(col+':'+line).isin(ids)]
     assert 0<len(brushed)<len(data)
     check('real map rectangle drives linked charts',brushed)
+    frame.locator('#zoom-in').click();wait()
+    check('zoom preserves map brush',brushed)
+    expect(frame.locator('#map-scroll')).to_be_enabled()
+    start_view=frame.evaluate('SquirrelExplorer.getState().viewport')
+    frame.locator('#map-scroll').evaluate('el=>{el.value="0";el.dispatchEvent(new Event("input",{bubbles:true}))}');wait()
+    assert frame.evaluate('SquirrelExplorer.getState().viewport')!=start_view
+    check('right slider preserves brush and chart data',brushed)
+    frame.locator('#map-scroll').focus();page.keyboard.press('ArrowDown');wait()
+    assert float(frame.locator('#map-scroll').input_value())>0
+    check('keyboard right-slider scrolling',brushed)
     page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(650)
     check('brush survives mobile resize',brushed)
+    assert frame.evaluate('SquirrelExplorer.getState().zoom')==1.5
     assert frame.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
     page.screenshot(path=str(BASE/f'build/{args.name}_mobile.png'),full_page=not args.iframe)
     page.set_viewport_size({'width':1280,'height':1000});page.wait_for_timeout(600)
+    frame.locator('#zoom-fit').click();wait()
+    check('show whole park preserves selected data',brushed)
+    assert frame.evaluate('SquirrelExplorer.getState().zoom')==1
+    expect(frame.locator('#map-scroll')).to_be_disabled()
     frame.locator('#clear-area').click();check('clear area',data)
-    frame.locator('#sound-explorer summary').click()
-    frame.locator('#sound-next').click();expect(frame.locator('#sound-value')).to_contain_text('Eating:')
-    frame.locator('#allow-sound').check();expect(frame.locator('#sound-play')).to_be_enabled()
-    frame.locator('#sound-play').click();frame.locator('#allow-sound').uncheck()
-    expect(frame.locator('#sound-play')).to_be_disabled()
     assert not errors,errors
     page.screenshot(path=str(BASE/f'build/{args.name}_desktop.png'),full_page=not args.iframe)
     report={'url':args.url,'checks':checks,'csv_download_matches':True,'grid_counts_match_source':True,'grid_cell_linking':True,'mobile_no_overflow':True,'audio_opt_in':True,'maidr_announcements':maidr_values,'page_errors':errors}

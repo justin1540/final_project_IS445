@@ -8,6 +8,7 @@ custom_js:
   - vega.min
   - vega-lite.min
   - vega-embed.min
+  - maidr.min
   - squirrel-explorer
 ---
 
@@ -29,22 +30,14 @@ The map also asks us to pay attention to how data was collected. Observations ar
 <details id="methods" markdown="1">
 <summary>Methods, data preparation and limitations</summary>
 
-All 3,023 source rows are retained, including 55 with no primary fur color. Missing fur color and location become “Not recorded”; 121 blank ages and four “?” ages are grouped as “Not recorded” (125 total). Observation dates are parsed from MMDDYYYY into ISO dates. Documented boolean behavior fields are preserved as recorded. No missing behavior is imputed, no repeated sighting is treated as an identified animal, and no population model is fitted.
-
-Points and the official NYC Parks boundary are projected together into Web Mercator. The map is a locator with a park outline, not a street-level navigation map. South, Middle and North are three equal latitude bands derived from this snapshot, not official park neighborhoods. Boundary data was retrieved in 2026 and is geographic context, not a reconstruction of all park features in 2018. Five source ID values each occur twice (ten records); no complete rows are duplicates. All are retained. A stable snapshot row key S0001–S3023 is generated for map selection, and the original source ID remains available in detail cards and exports. All source records remain available in the raw data and full-census analysis.
-
-The public heatmap is rotated approximately 29 degrees to align the park’s long boundary vertically. The rotation is applied to both the boundary and sighting coordinates before grid aggregation, so the cells stay square. Original longitude/latitude are preserved. The park remains aligned vertically for display. The public map aggregates sightings into a fixed-origin square grid. Cell sides are approximately 50–250 ground meters, default 100 m; Web Mercator distances are corrected using the cosine of the full snapshot’s mean latitude. Fur color is a single selection; All fur colors is the combined overview. Cell counts use a light-to-dark version of the selected fur color (green for the combined overview). The numeric legend rescales to the largest count under the current filters and cell size. Zero-count cells remain visible. Clicking a cell selects its records; a drawn rectangle selects whole cells whose centers fall inside it. Changing cell size or a filter clears the spatial selection. The grid-cell menu is a keyboard equivalent. The displayed grid now includes zero-count cells across the park-aligned bounding rectangle. A cell is displayed when its center falls inside that rectangle. This removes the protruding C10/R6 cell at 100 m. Source observations outside the displayed grid are retained in the raw data, full-census comparisons and unselected record downloads, with their count reported below the map. Selecting a cell or brushing uses only records in the selected displayed cells. A zero means no matching survey records. The Park section filter and direction indicator have been removed.
-
-Behavior rates equal records with that field true divided by all records in the relevant selection. The full-census benchmark is always 3,023 records. Session rates have separate AM and PM denominators. Zero records produce N/A, not 0%. Behaviors and responses can overlap. A behavior filter mechanically makes that behavior's selected rate 100%. Dates and locations were not randomly assigned; comparisons are descriptive.
+All 3,023 sightings are retained. Dates are standardized, missing fur color, age and location are labeled “Not recorded,” and recorded behavior flags are preserved. Sightings and the park boundary are projected and rotated into an upright heatmap with approximately 50–250 m cells. Empty cells remain visible; records outside the displayed grid remain in the source data and full-census analysis. Rates use each group’s record count, with separate morning/afternoon denominators and N/A for empty groups. Behaviors can overlap, sightings may include the same animal, and uneven survey coverage limits population estimates and causal conclusions.
 
 </details>
 
 <details markdown="1">
 <summary>Accessibility and optional audio</summary>
 
-Native form controls work with Tab, Space and Enter. The grid-cell menu is a keyboard alternative to clicking or drawing on the heatmap. The range slider also supports arrow keys, and the record selector exposes individual field notes. Updated selection counts are announced through a polite live region. A numbered color legend, cell counts and semantic tables supplement the heatmap colors. Semantic data tables and CSV download provide alternatives to the graphics. Empty selections are explicit, and charts retain the same filters when resized.
-
-The behavior explorer reads the current selection in text and offers optional tones. The separate MAIDR reference always uses the full-census benchmark and is clearly labeled as such. Both audio features are off by default. MAIDR's third-party JavaScript needs an internet connection; the core explorer bundles its libraries and data. Keyboard, linked values and mobile layout are checked in a browser. Physical braille and VoiceOver listening have not been tested; this is not a claim of full WCAG conformance.
+Use Tab, Space, Enter and arrow keys with the filters, sliders and grid-cell menu. Announced counts, data tables, field notes and CSV downloads provide alternatives to the charts. Map cell tones and MAIDR are off by default. Enable MAIDR below the behavior filters for keyboard navigation, text and sound on the current chart; S toggles sound. Physical braille and VoiceOver listening have not been tested.
 
 </details>
 
@@ -65,4 +58,4 @@ All maps, charts, calculations and text on this page were created by **Yiwen Tu*
 {% include elements/button.html link="https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/squirrel_exploration.ipynb" text="The Analysis" %}
 </div>
 
-<p class="caption">Jekyll collection structure and buttons adapted from the course's <a href="https://github.com/jnaiman/online_cv_public">online_cv_public template</a>. Charts use Altair and Vega-Lite. The optional benchmark explorer uses <a href="https://py.maidr.ai/">MAIDR</a>. Source files and notices are included in the repository.</p>
+<p class="caption">Jekyll collection structure and buttons adapted from the course's <a href="https://github.com/jnaiman/online_cv_public">online_cv_public template</a>. Charts use Altair and Vega-Lite. The optional behavior-chart accessibility uses <a href="https://py.maidr.ai/">MAIDR</a>. Source files and notices are included in the repository.</p>

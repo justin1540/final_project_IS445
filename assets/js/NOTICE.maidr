@@ -1,0 +1,6 @@
+MAIDR 4.18.1 — (x)Ability Design Lab
+Unmodified runtime: https://cdn.jsdelivr.net/npm/maidr@4.18.1/dist/maidr.js
+Companion stylesheet: https://cdn.jsdelivr.net/npm/maidr@4.18.1/dist/maidr-math.css
+License: GNU GPL v3 (see LICENSE.maidr and upstream package).
+Corresponding source: https://github.com/xability/maidr/tree/v4.18.1
+Integration uses the public maidr:bindchart / maidr:unbindchart events and the documented dodged_bar schema. The chart and text table use the same precomputed behavior rates. No runtime modifications.

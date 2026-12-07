@@ -4,6 +4,7 @@ All builds use the bundled source snapshots. No API is needed to run the app.
 """
 from pathlib import Path
 import hashlib
+import base64
 import json
 import math
 import pandas as pd
@@ -166,10 +167,7 @@ def heatmap_chart(data, boundary, size=100, fur='all', width=600, height=740):
         color=alt.Color('count:Q', title='Records per cell', scale=alt.Scale(domain=[0,max(1,int(cells['count'].max()))],range=palettes[fur]),
                         legend=alt.Legend(orient='bottom',direction='horizontal',gradientLength=260,format='d')),
         tooltip=['cell_label:N',alt.Tooltip('count:Q',title='Matching records')])
-    zeros = alt.Chart(cells[cells['count']==0]).mark_text(text='0',fontSize=9,color='#5b6d60').encode(
-        x=alt.X('cx:Q',axis=None,scale=sx),y=alt.Y('cy:Q',axis=None,scale=sy))
-    layers = outline + tiles + zeros if size/meta['ground_factor']/unit >= 12 else outline + tiles
-    return layers.properties(width=width,height=height,title=f'Central Park sightings · approximately {size} m grid')
+    return (outline + tiles).properties(width=width,height=height,title=f'Central Park sightings · approximately {size} m grid')
 
 
 def behavior_rates(data):
@@ -246,11 +244,11 @@ def build_assets(root=ROOT):
             chart.save(root / f'assets/pngs/{name}.png', scale_factor=1.5)
     template = (root / 'templates/explorer.html').read_text()
     fragment = template.replace('__SQUIRREL_DATA__', json.dumps(info, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
-    fragment = fragment.replace('__MAIDR_DOCUMENT__', json.dumps((root / 'assets/charts/behavior-benchmark-accessible.html').read_text()).replace('</', '<\\/'))
     (root / '_includes/squirrel_explorer.html').write_text(fragment)
     libraries = '\n'.join('<script>' + (root / f'assets/js/{name}.js').read_text().replace('</script', '<\\/script') + '</script>'
-                           for name in ['vega.min', 'vega-lite.min', 'vega-embed.min'])
+                           for name in ['vega.min', 'vega-lite.min', 'vega-embed.min', 'maidr.min'])
     html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meet the Squirrels of Central Park: explorer</title>'
+    html += '<link rel="stylesheet" data-maidr-math href="data:text/css;base64,' + base64.b64encode((root / 'assets/css/maidr-math.css').read_bytes()).decode() + '">'
     html += '<style>' + (root / 'assets/css/explorer.css').read_text() + '</style>' + libraries + '</head><body>'
     html += fragment + '<script>' + (root / 'assets/js/squirrel-explorer.js').read_text() + '</script></body></html>'
     (root / 'assets/charts/explorer.html').write_text(html)

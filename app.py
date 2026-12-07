@@ -13,7 +13,7 @@ st.divider()
 st.markdown(C['intro'])
 path = ROOT / 'assets/charts/explorer.html'
 if hasattr(st, 'iframe'):
-    st.iframe(path, height=3400, width='stretch', alt='Linked Central Park squirrel grid heatmap, recorded behavior comparison and morning/afternoon response chart, with keyboard filters, text and tables.')
+    st.iframe(path, height=3400, width='stretch', alt='Central Park squirrel grid heatmap, independently filtered behavior comparison and map-linked morning/afternoon response chart, with keyboard filters, text and tables.')
 else:
     from streamlit.components.v1 import html
     html(path.read_text(), height=3400, scrolling=True)
@@ -22,7 +22,7 @@ st.markdown(C['ending'])
 with st.expander('Methods, data preparation and limitations'):
     st.markdown(C['methods'])
 with st.expander('Accessibility and optional audio'):
-    st.markdown('Use native controls with Tab, Space and Enter. Grid cell is a keyboard alternative to map drawing or cell clicks; the grid-size slider supports arrow keys and the record selector exposes field notes. Selection counts, semantic tables and CSV download supplement the charts. The selected-behavior sonification and the fixed full-census MAIDR benchmark both have audio off by default. MAIDR requires internet. Physical braille and VoiceOver listening have not been tested.')
+    st.markdown(C['accessibility'])
 st.header('Sources and reproducibility')
 st.markdown(f"All maps, charts and calculations by **Yiwen Tu**. Primary source: The Squirrel Census, [2018 Central Park Squirrel Census — Squirrel Data]({C['source_url']}), published through NYC Open Data. [Original CSV]({C['download_url']}). Map context: NYC Parks [Parks Properties Map]({C['boundary_url']}); exact Central Park boundary bundled with this project.")
 st.markdown('NYC Open Data lists the squirrel dataset license as **unspecified**. Public download and the collection team’s release support our best-guess use for this attributed educational analysis; no CC BY license or unrestricted downstream rights are claimed. See SOURCES.md in the repository. The 747,760-byte CSV is bundled, so no large-file hosting is needed.')

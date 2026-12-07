@@ -40,7 +40,7 @@ The collection guide describes environmental notes including weather, litter and
 Original project code, graphics and prose: Yiwen Tu. No new blanket license is imposed on third-party source data.
 The Jekyll collection pattern and button include are adapted from https://github.com/jnaiman/online_cv_public; retain `TEMPLATE_LICENSE.md`.
 Bundled Vega, Vega-Lite and Vega Embed retain their original licenses under `assets/js/LICENSE.*`.
-MAIDR 1.29.0: https://py.maidr.ai/ and https://github.com/xability/py-maidr. Its versioned web runtime is loaded by the optional accessible reference.
+MAIDR web runtime 4.18.1: https://github.com/xability/maidr/tree/v4.18.1 . The unmodified runtime and companion stylesheet are bundled locally for the optional accessibility checkbox on the behavior chart. See `assets/js/LICENSE.maidr` (GPL v3) and `assets/js/NOTICE.maidr` for the corresponding source and attribution. The analysis environment also includes py-maidr 1.29.0: https://github.com/xability/py-maidr .
 Stlite 1.13.0: https://github.com/whitphx/stlite. Streamlit: https://streamlit.io/ .
 
 ## GitHub size plan

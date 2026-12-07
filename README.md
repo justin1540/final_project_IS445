@@ -17,7 +17,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-The app uses the prebuilt explorer with bundled data and Vega libraries. No data API, map key or build is needed for the core app. The optional MAIDR benchmark needs internet.
+The app uses the prebuilt explorer with bundled data and Vega libraries. No data API, map key or build is needed for the core app. MAIDR is bundled locally.
 
 ## Reproduce the analysis and figures
 
@@ -42,11 +42,15 @@ The article lives in `_projects/central-park-squirrels.md`, with course-template
 
 - Select one fur color (or the combined overview), then filter session, behavior, date, age or location.
 - Use the 50–250 m grid-size slider; darker cells have more matching sighting records. The count legend rescales with filters and resolution.
-- Click a grid cell or drag across cells; behavior rates, session comparisons and record table update together.
+- Zoom in/out or use Reset view to restore the view without changing filters or selected records. A vertical slider on the right scrolls the zoomed view; arrow keys and Ctrl/Command + scroll are also supported.
+- Cells with no matching observations use the lightest shade, with no numeric labels inside the map.
+- Accessibility offers opt-in cell tones with a volume control and keyboard replay. Counts map to 220–880 Hz against the current legend, using a two-octave pitch scale; zero counts use the lowest tone. Cell tones default off and are separate from the behavior-rate audio.
+- Click a grid cell or drag across cells; the session-response comparison and record table update together.
+- The behavior comparison has exactly two independent filters: Fur color and Observation session. Its filtered group, table and optional MAIDR navigation are separate from the map; its full-census benchmark remains fixed.
 - Use the grid-cell menu as a keyboard alternative; choose a record to read the same detail card as a map click.
 - Quick explorations, reset, pagination, selected CSV download and explicit empty results are included.
 - Semantic tables, live selection summaries, visible focus, cell counts and a numbered color legend, and a responsive layout supplement the charts.
-- Selected behavior rates offer optional text/tones. A separate clearly labeled MAIDR reference uses the full-census benchmark. Both sound controls default off.
+- The checkbox below the two behavior filters enables MAIDR on the visible grouped chart. Its keyboard, text, sound and highlights follow both displayed groups as those filters change. MAIDR and map cell tones default off. Enabling MAIDR allows chart sound; S toggles its sound mode.
 - Physical braille and VoiceOver listening are not verified; this is not full WCAG certification.
 
 ## Scope

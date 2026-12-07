@@ -2,7 +2,7 @@
   <section id="explore" aria-labelledby="explore-heading">
     <div class="section-kicker">YOUR FIELD GUIDE</div>
     <h2 id="explore-heading">Find your corner of the park</h2>
-    <p>Each square groups recorded sightings in one patch of the park. Darker squares contain more matching records; empty squares remain visible with a count of 0. Choose one fur color and adjust the grid size, then click a square or drag across several squares to update the charts below. The grid-cell menu provides a keyboard alternative.</p>
+    <p>Each square groups recorded sightings in one patch of the park. Darker squares contain more matching records; cells with no matching records use the lightest shade. Choose one fur color and adjust the grid size, then click a square or drag across several squares to update the linked morning/afternoon response chart below. The behavior comparison has its own filters. The grid-cell menu provides a keyboard alternative.</p>
     <div class="quick-picks" aria-label="Quick explorations">
       <span>Try a question:</span>
       <button type="button" data-preset="black">Where are the black squirrels?</button>
@@ -36,11 +36,33 @@
     <div class="map-layout">
       <div class="map-panel">
         <div class="map-heading"><span>Central Park · park-aligned grid</span></div>
-        <div id="park-map" role="group" aria-label="Grid heatmap of squirrel sightings in Central Park" aria-describedby="map-help"></div>
+        <div class="map-toolbar" role="group" aria-label="Map view controls">
+          <button type="button" id="zoom-in">Zoom in</button><button type="button" id="zoom-out">Zoom out</button>
+          <button type="button" id="zoom-fit">Reset view</button><span id="zoom-level" role="status" aria-live="polite">100%</span>
+        </div>
+        <details id="cell-accessibility">
+          <summary>Accessibility · Cell tones</summary>
+          <div class="cell-tone-controls">
+            <label><input type="checkbox" id="allow-cell-sound"> Enable cell tones (off by default)</label>
+            <label for="cell-volume">Volume <output id="cell-volume-value" for="cell-volume">20%</output></label>
+            <input type="range" id="cell-volume" min="0" max="100" step="5" value="20" aria-label="Cell tone volume">
+            <button type="button" id="play-cell-sound" disabled>Play selected cell</button>
+          </div>
+          <p class="small-note">Enable tones, then click a cell or choose one from the menu below. Higher counts produce higher pitches. Tones follow the current count legend: 0 records = 220 Hz; the legend maximum = 880 Hz. Filters and grid size update this mapping. Exact counts remain available in tooltips and data tables.</p>
+          <p id="cell-audio-status" role="status" aria-live="polite">Cell tones are off.</p>
+        </details>
+        <div class="map-view-layout">
+          <div id="park-map" role="group" tabindex="0" aria-label="Grid heatmap of squirrel sightings in Central Park" aria-describedby="map-help"></div>
+          <div class="map-scroll-controls">
+            <label for="map-scroll">Scroll</label><span aria-hidden="true">Up</span>
+            <input id="map-scroll" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Vertical map position" aria-describedby="map-scroll-help">
+            <span aria-hidden="true">Down</span><span id="map-scroll-help">Zoom first</span>
+          </div>
+        </div>
         <div class="map-footer"><div><div id="distance-bar"></div><span>200 m, approximately</span></div><span id="grid-summary" role="status" aria-live="polite"></span></div>
         <div class="cell-navigation"><label for="cell-picker">Explore a grid cell</label><select id="cell-picker"><option value="">All observations</option></select></div>
         <details><summary>Read the heatmap cell counts</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Heatmap cell counts"><table id="grid-table"><caption>All displayed grid cells under the current filters</caption><thead><tr><th scope="col">Grid cell</th><th scope="col">Matching records</th><th scope="col">Selection</th></tr></thead><tbody></tbody></table></div></details>
-        <p id="map-help" class="small-note">Click a square to select its records; click it again to clear. Drag a rectangle to select cells by their centers; double-click clears the area. Zero means no matching survey records. Cells are limited to the park's aligned extent; any source records outside the displayed grid remain in the full-census comparisons and downloads. The color legend updates with the current filters and grid size. Boundary: NYC Parks; sightings: The Squirrel Census.</p>
+        <p id="map-help" class="small-note">Zoom in for larger cells, then use the slider on the right to browse up and down. Reset view restores the view while keeping filters and selections. You can also focus the map and use arrow keys, or use Ctrl/⌘ + scroll to zoom. Click a cell or drag a selection; double-click clears the selection. Zooming changes the view only; grid size and filters determine the counts. The lightest shade means no matching survey records. Cells are limited to the park's aligned extent; any source records outside the displayed grid remain in the full-census comparisons and downloads. Boundary: NYC Parks; sightings: The Squirrel Census.</p>
         <p id="map-error" class="error-note" hidden></p>
       </div>
       <details class="field-card" aria-labelledby="record-heading">
@@ -60,22 +82,21 @@
   <section id="behavior-section" aria-labelledby="behavior-heading">
     <div class="section-kicker">CONTEXT / WHAT THEY WERE DOING</div><h2 id="behavior-heading">A busy park, seen one behavior at a time</h2>
     <p>Foraging was recorded in 1,435 of the 3,023 sightings, about 47.5%. But a squirrel could be eating, running or climbing in the same observation. These categories overlap: the bars show the share of records where a behavior was marked true, not a division of a squirrel's day.</p>
-    <p>Compare your selected observations with the full census. A behavior filter deliberately selects records with that behavior, so its selected bar will reach 100%; that is a result of your filter, not a new discovery.</p>
-    <div id="behavior-chart" role="group" aria-label="Recorded behavior rates for selected observations and the full census"></div>
+    <p>Use this section's two filters to compare a fur-color and observation-session group with the full census. These filters work independently of the map.</p>
+    <form id="behavior-filters" class="context-filters" onsubmit="return false" aria-label="Filter the behavior comparison">
+      <div class="filter-grid primary-filters">
+        <label>Fur color<select id="behavior-fur"><option value="all">All fur colors</option><option>Gray</option><option>Cinnamon</option><option>Black</option><option value="Not recorded">Not recorded</option></select></label>
+        <label>Observation session<select id="behavior-session"><option value="all">Morning + afternoon</option><option value="AM">Morning (AM)</option><option value="PM">Late afternoon (PM)</option></select></label>
+      </div>
+    </form>
+    <div class="behavior-accessibility">
+      <label><input type="checkbox" id="enable-behavior-maidr" aria-describedby="behavior-maidr-help"> Enable MAIDR accessibility (keyboard, text and sound)</label>
+      <p id="behavior-maidr-help" class="small-note">Applies to this chart and its current filters. Enabling MAIDR allows chart tones; higher values have higher pitches. <span id="behavior-maidr-status" role="status" aria-live="polite" hidden></span></p>
+    </div>
+    <p id="behavior-summary" class="context-summary" role="status" aria-live="polite"></p>
+    <div id="behavior-chart" role="group" aria-label="Recorded behavior rates for independently filtered observations and the full census"></div>
     <p class="small-note">Each percentage uses all observations in its own group as the denominator. The full-census benchmark always includes all 3,023 records.</p>
-    <details><summary>Read the behavior chart as a table</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Behavior data table"><table id="behavior-table"><caption>Recorded behaviors: selection and full census</caption><thead><tr><th scope="col">Behavior</th><th scope="col">Selected count / records</th><th scope="col">Selected share</th><th scope="col">Full-census count / records</th><th scope="col">Full-census share</th></tr></thead><tbody></tbody></table></div></details>
-    <details id="sound-explorer"><summary>Explore the selected behavior rates by keyboard and optional sound</summary>
-      <p>Choose a behavior, then use Previous or Next to read its percentage. Select Allow chart sound to hear a short tone: higher percentages have higher pitches. Sound is off by default; every value is also written below.</p>
-      <label><input type="checkbox" id="allow-sound"> Allow chart sound (off by default)</label>
-      <div class="sound-controls"><button type="button" id="sound-previous">Previous behavior</button><button type="button" id="sound-next">Next behavior</button><button type="button" id="sound-play">Play selected value</button></div>
-      <p id="sound-value" role="status" aria-live="polite"></p>
-      <p class="small-note">Tone range: 220–880 Hz for 0–100%. No tone is played for an empty selection. This is a simple supplementary sonification, not a population estimate.</p>
-    </details>
-    <details id="maidr-explorer"><summary>MAIDR: explore the full-census benchmark</summary>
-      <p>This separate reference chart always uses all 3,023 observations; it does not follow the filters above. Tab to its chart and use arrow keys. T toggles text, S toggles tones after audio is allowed, and Ctrl + / (Mac: Command + /) opens help.</p>
-      <iframe id="maidr-frame" title="MAIDR full-census behavior benchmark" height="620"></iframe>
-      <p class="small-note">MAIDR requires an internet connection. The local text and tables above remain available. <a href="https://maidr.ai/docs/CONTROLS.html">MAIDR controls</a>.</p>
-    </details>
+    <details><summary>Read the behavior chart as a table</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Behavior data table"><table id="behavior-table"><caption>Recorded behaviors: filtered group and full census</caption><thead><tr><th scope="col">Behavior</th><th scope="col">Filtered count / records</th><th scope="col">Filtered share</th><th scope="col">Full-census count / records</th><th scope="col">Full-census share</th></tr></thead><tbody></tbody></table></div></details>
   </section>
   <section id="session-section" aria-labelledby="session-heading">
     <div class="section-kicker">CONTEXT / SHARING SPACE WITH PEOPLE</div><h2 id="session-heading">A morning encounter, an afternoon encounter</h2>
@@ -86,5 +107,4 @@
     <details><summary>Read the session comparison as a table</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Session comparison data table"><table id="reaction-table"><caption>Recorded responses within each selected session</caption><thead><tr><th scope="col">Response</th><th scope="col">Session</th><th scope="col">Marked true / records</th><th scope="col">Share</th></tr></thead><tbody></tbody></table></div></details>
   </section>
   <script type="application/json" id="squirrel-data">__SQUIRREL_DATA__</script>
-  <script type="application/json" id="maidr-document">__MAIDR_DOCUMENT__</script>
 </div>
