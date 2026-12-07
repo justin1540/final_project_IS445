@@ -1,29 +1,17 @@
 ---
-title: Study time and grades
-emoji: 📚
-colorFrom: blue
-colorTo: indigo
+title: Central Park Squirrel Explorer
+emoji: 🌳
+colorFrom: green
+colorTo: yellow
 sdk: static
 app_file: index.html
-short_description: A Streamlit data story by Yiwen Tu, running in your browser
+short_description: A linked squirrel field guide by Yiwen Tu
 ---
 
-# Streamlit public data story
+# Meet the Squirrels of Central Park
 
-Author: **Yiwen Tu**.
+Author: **Yiwen Tu**. This Space runs the actual Streamlit app in the browser through Stlite 1.13.0/Pyodide. The first load downloads a Python runtime; subsequent visits can use the browser cache. No paid hardware is requested.
 
-This Space runs the actual Streamlit Python article with Stlite/Pyodide in the
-browser. It uses Hugging Face's static SDK because this account's Docker CPU
-Spaces require a paid subscription. No paid hardware is requested.
+The linked map, behavior rates and session comparison use the same app, data and chart assets as the standard Streamlit edition. Source and analysis: https://github.com/justin1540/final_project_IS445
 
-The same `app.py`, narrative, and interactive charts are used by the conventional
-Streamlit/Docker edition in the source repository. The first visit downloads the
-browser Python runtime; subsequent visits can use the browser cache.
-
-Source and reproducible analysis:
-https://github.com/justin1540/final_project_IS445
-
-Data: Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning
-Repository. https://doi.org/10.24432/C5TG7T. CC BY 4.0.
-
-Runtime: https://github.com/whitphx/stlite (Stlite 1.13.0).
+Primary data: The Squirrel Census, 2018 Central Park Squirrel Census — Squirrel Data, NYC Open Data. License unspecified by publisher. See SOURCES.md for attribution and reuse notes. NYC Parks supplies the geographic context.

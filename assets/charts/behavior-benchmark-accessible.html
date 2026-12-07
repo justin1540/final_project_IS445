@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAIDR full-census squirrel behavior benchmark</title><style>body{margin:0;color:#18332c;background:white;font:16px/1.6 system-ui,sans-serif}svg{max-width:100%;height:auto}:focus-visible{outline:3px solid #ad5424;outline-offset:3px}</style><script>
+window.squirrelAudio={enabled:false,contexts:[]};
+if(window.AudioContext){const Base=window.AudioContext;window.AudioContext=class extends Base{
+constructor(...args){super(...args);const gate=super.createGain();gate.gain.value=window.squirrelAudio.enabled?1:0;gate.connect(super.destination);this.squirrelGate=gate;window.squirrelAudio.contexts.push(this);}
+get destination(){return this.squirrelGate||super.destination;}};}
+document.addEventListener('DOMContentLoaded',()=>{document.querySelector('#allow-benchmark-sound').addEventListener('change',e=>{
+window.squirrelAudio.enabled=e.target.checked;window.squirrelAudio.contexts.forEach(c=>{if(c.state!=='closed')c.squirrelGate.gain.value=e.target.checked?1:0;});
+document.querySelector('#benchmark-audio-status').textContent=e.target.checked?'Audio allowed; S toggles MAIDR tones.':'Audio is off.';});});
+</script>
+    <meta charset="utf-8"/>
+  </head>
+  <body><div style="padding:.8rem"><label><input type="checkbox" id="allow-benchmark-sound"> Allow benchmark chart sound (off by default)</label><p id="benchmark-audio-status" role="status">Audio is off.</p><p>Fixed reference: all 3,023 observations. Use the arrow keys in the chart to explore behavior percentages.</p></div>
+    <div>
+      <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+      <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+      <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+      <script src="https://cdn.jsdelivr.net/npm/maidr@4.18.1/dist/vegalite.js"></script>
+      <div id="maidr-altair-c62bd22f-891b-4a97-b28f-6bc2a42d200d"></div>
+      <script type="text/javascript">
+            (function() {
+                function showError(msg) {
+                    var el = document.getElementById("maidr-altair-c62bd22f-891b-4a97-b28f-6bc2a42d200d");
+                    if (!el) return;
+                    el.innerHTML = '';
+                    var pre = document.createElement('pre');
+                    pre.style.cssText = 'color:#b00020;background:#fdecea;'
+                        + 'border:1px solid #f5c2c0;padding:8px;'
+                        + 'font:12px/1.4 monospace;white-space:pre-wrap;';
+                    pre.textContent = '[maidr] ' + msg;
+                    el.appendChild(pre);
+                }
+                function bootstrap() {
+                    if (!window.maidrVegaLite || typeof window.maidrVegaLite.embed !== 'function') {
+                        showError('maidrVegaLite.embed is unavailable. '
+                            + 'Check that vegalite.js loaded successfully.');
+                        return;
+                    }
+                    var spec;
+                    try {
+                        spec = JSON.parse("{\"config\":{\"view\":{\"continuousWidth\":300,\"continuousHeight\":300}},\"data\":{\"name\":\"data-0149a4cdd60dd3b7577fb7e37d53f408\"},\"mark\":{\"type\":\"bar\",\"color\":\"#20634b\"},\"encoding\":{\"tooltip\":[{\"field\":\"behavior\",\"type\":\"nominal\"},{\"field\":\"percent\",\"format\":\".1f\",\"type\":\"quantitative\"},{\"field\":\"count\",\"type\":\"quantitative\"},{\"field\":\"n\",\"type\":\"quantitative\"}],\"x\":{\"field\":\"percent\",\"scale\":{\"domain\":[0,100]},\"title\":\"Share of all observations (%)\",\"type\":\"quantitative\"},\"y\":{\"field\":\"behavior\",\"sort\":[\"Foraging\",\"Eating\",\"Climbing\",\"Running\",\"Chasing\"],\"title\":\"Recorded behavior\",\"type\":\"nominal\"}},\"height\":280,\"title\":\"Full-census benchmark: 3,023 observations\",\"width\":500,\"$schema\":\"https://vega.github.io/schema/vega-lite/v5.20.1.json\",\"datasets\":{\"data-0149a4cdd60dd3b7577fb7e37d53f408\":[{\"behavior\":\"Foraging\",\"count\":1435,\"n\":3023,\"rate\":0.4746940125702944,\"percent\":47.46940125702944},{\"behavior\":\"Eating\",\"count\":760,\"n\":3023,\"rate\":0.2514058881905392,\"percent\":25.14058881905392},{\"behavior\":\"Climbing\",\"count\":658,\"n\":3023,\"rate\":0.21766457161759842,\"percent\":21.766457161759842},{\"behavior\":\"Running\",\"count\":730,\"n\":3023,\"rate\":0.24148197155143897,\"percent\":24.148197155143897},{\"behavior\":\"Chasing\",\"count\":279,\"n\":3023,\"rate\":0.09229242474363215,\"percent\":9.229242474363215}]}}");
+                    } catch (e) {
+                        showError('Failed to parse Vega-Lite spec: ' + e.message);
+                        return;
+                    }
+                    try {
+                        spec.width=Math.max(150,Math.min(500,innerWidth-140));window.maidrVegaLite.embed(
+                            '#' + "maidr-altair-c62bd22f-891b-4a97-b28f-6bc2a42d200d",
+                            spec,
+                            { id: "c62bd22f-891b-4a97-b28f-6bc2a42d200d" }
+                        ).catch(function(err) {
+                            showError(String(err && err.message ? err.message : err));
+                        });
+                    } catch (err) {
+                        showError(String(err && err.message ? err.message : err));
+                    }
+                }
+                function startBootstrap() {
+                    // Double rAF: first rAF fires before paint; second rAF
+                    // fires after the browser has completed at least one
+                    // layout+paint cycle, so getBoundingClientRect() returns
+                    // real coordinates for SVG elements. This is required
+                    // inside iframes where DOMContentLoaded fires before
+                    // layout completes — the upstream visual-order sort
+                    // functions (buildBoxPlotSelectorsFromDom,
+                    // sortSimpleBarsByVisualOrder, sortHistogramBinsByVisualOrder,
+                    // sortHeatmapCellsByVisualOrder,
+                    // reorderSegmentedSeriesByVisualBottom) all bail out via
+                    // isLaidOutForSort when bboxes are zero-dimensional.
+                    requestAnimationFrame(function() {
+                        requestAnimationFrame(bootstrap);
+                    });
+                }
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', startBootstrap);
+                } else {
+                    startBootstrap();
+                }
+            })();
+        </script>
+    </div>
+  </body>
+</html>

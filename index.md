@@ -1,89 +1,74 @@
 ---
 layout: page
-name: "More study time, higher grades? The averages leave something out."
+name: "Meet the Squirrels of Central Park"
 tools: [Python, HTML, vega-lite, Altair]
-image: assets/pngs/main.png
-description: "A public data story about study time, past failures, and course grades in two Portuguese schools."
+image: assets/pngs/map.png
+description: "Explore 3,023 squirrel sightings through a linked park map, behavior comparisons, and morning/afternoon observations."
 author: Yiwen Tu
 custom_js:
   - vega.min
   - vega-lite.min
   - vega-embed.min
-  - justcharts
+  - squirrel-explorer
 ---
 
+<div class="eyebrow">URBAN WILDLIFE / AN INTERACTIVE FIELD GUIDE</div>
 
-<div class="eyebrow">EDUCATION / A DATA STORY</div>
+# Meet the Squirrels of Central Park
 
-# More study time, higher grades? The averages leave something out.
+<p class="subtitle">One park. 3,023 sightings. A field guide to where squirrels were seen, what they were doing, and how they shared space with people.</p>
+<p class="byline">By Yiwen Tu · 2018 census observations</p>
+<nav class="article-nav" aria-label="Article sections"><a href="#explore">Explore the park</a><a href="#behavior-section">Behaviors</a><a href="#session-section">Morning & afternoon</a><a href="#methods">Methods & sources</a></nav>
 
-<p class="subtitle">A closer look at 395 mathematics students in two Portuguese schools shows why time spent studying is only part of the picture.</p>
+A gray squirrel can wear a black coat. A single sighting can include both eating and climbing. And a cluster of dots on a map can reflect where people looked as well as where squirrels were found. The 2018 Central Park Squirrel Census gives us a way to explore these details without pretending that every mark tells the whole story.
 
-<p class="byline">By Yiwen Tu</p>
+In October 2018, 323 volunteers helped gather observations across 350 countable hectares. The published squirrel table contains 3,023 sighting records, digitally transcribed from field tally sheets. These are observations of Eastern gray squirrels, not a multi-species catalog or a live animal-tracking system. The collection guide describes 700 counting sessions; the published sighting table contains records on 11 distinct dates between October 6 and 20.
 
----
+Start with a question: where were black-coated squirrels observed? What was happening in one corner of the park? Does the mix of recorded responses to people look different in morning and afternoon observations? Use the map below to investigate, then check the denominators before deciding what a pattern means.
 
-It is an appealing idea: spend more time studying and your grades will rise. In this dataset, students who reported five to ten hours of weekly study had an average final mathematics grade of 11.40 out of 20, compared with 10.05 among students reporting less than two hours. But the group reporting more than ten hours averaged 11.26. The pattern is modest, and it does not rise at every step.
+{% include squirrel_explorer.html %}
 
-## Explore the pattern, then look inside the groups
+## What a map of sightings can tell us
 
-Each bar below is an average for a reported study-time band, not a prediction for an individual student. Use the study-time checkboxes with Tab and Space, or click a bar; Shift-click combines groups. A thick border marks each selected group. Double-click restores all study-time groups, and Reset all filters also resets the comparison menu. The menu compares students with and without recorded past failures. A written summary, grade histogram, and expandable data tables update with your choices. The highest study-time band has just 27 students in the full sample, so a few records can noticeably change its average.
+This census is a portrait of observed urban wildlife in one park during a short period. Its value lies in the details: a coat color, a marked behavior, a field note, and a location that can be explored together. The same record can contribute to several behavior bars, so the chart describes recorded activities rather than a squirrel's time budget.
 
-<vegachart schema-url="{{ site.baseurl }}/assets/json/main.json" aria-label="Interactive study-time averages and selected grade distribution"></vegachart>
+The map also asks us to pay attention to how data was collected. Observations are not unique, continuously tracked animals; unmarked behaviors are not proof that a squirrel never does them. Changing the date or drawing an area changes the set of observations available for comparison. These records can suggest questions about shared urban space, but they do not establish population density, predict where squirrels are today, or identify a causal effect of time of day.
 
-<p class="caption">Primary dataset: UCI Student Performance, mathematics course, 395 records. Study time is reported in four bands. All recorded final grades, including 38 zeros, are retained. Charts and analysis by Yiwen Tu.</p>
+<details id="methods" markdown="1">
+<summary>Methods, data preparation and limitations</summary>
 
-The grade distribution explains why a single average is not the whole story. Students within the same study-time band received a wide range of grades. And when only students without past failures are shown, the averages are 11.59, 10.82, 12.02, and 11.31 as study time increases. A simple ladder from more hours to higher grades is no longer apparent. This comparison does not isolate the effect of study time; it shows how much the choice of comparison group matters.
+All 3,023 source rows are retained, including 55 with no primary fur color. Missing fur color and location become “Not recorded”; 121 blank ages and four “?” ages are grouped as “Not recorded” (125 total). Observation dates are parsed from MMDDYYYY into ISO dates. Documented boolean behavior fields are preserved as recorded. No missing behavior is imputed, no repeated sighting is treated as an identified animal, and no population model is fitted.
 
-## The difference was visible earlier in the course
+Points and the official NYC Parks boundary are projected together into Web Mercator. The map is a locator with a park outline, not a street-level navigation map. South, Middle and North are three equal latitude bands derived from this snapshot, not official park neighborhoods. Boundary data was retrieved in 2026 and is geographic context, not a reconstruction of all park features in 2018. Five source ID values each occur twice (ten records); no complete rows are duplicates. All are retained. A stable snapshot row key S0001–S3023 is generated for map selection, and the original source ID remains available in detail cards and exports. No observation is clipped to the boundary or silently removed.
 
-The groups with more reported study time also had higher grades in the first period. For example, the less-than-two-hour group averaged 10.44 in that period, while the five-to-ten-hour group averaged 12.05. The chart compares the same mathematics records at two course stages. First-period grades are an earlier course result, not a measure taken before students began studying, so they should not be treated as an untouched starting ability score.
+Behavior rates equal records with that field true divided by all records in the relevant selection. The full-census benchmark is always 3,023 records. Session rates have separate AM and PM denominators. Zero records produce N/A, not 0%. Behaviors and responses can overlap. A behavior filter mechanically makes that behavior's selected rate 100%. Dates and locations were not randomly assigned; comparisons are descriptive.
 
-<vegachart schema-url="{{ site.baseurl }}/assets/json/starting.json" aria-label="The difference was visible earlier in the course"></vegachart>
-
-<p class="caption">Contextual visualization 1. Created by Yiwen Tu from the mathematics table in UCI Student Performance. Each pair compares group averages for the same students' first-period and final grades. Reproducible code and notebook are linked below.</p>
-
-<details class="maidr-explorer">
-<summary>Explore this chart by keyboard and sound (MAIDR)</summary>
-<p>This is the same first-period and final-grade comparison. Tab to the chart and use the arrow keys to explore values. Press <strong>T</strong> for text, <strong>S</strong> for optional sound, and <strong>R</strong> for screen-reader review. Press <strong>Ctrl + /</strong> (Mac: <strong>Command + /</strong>) for help. To hear tones, first check Allow chart sound inside the explorer; S then toggles MAIDR tones. Audio is off by default.</p>
-<iframe class="maidr-frame" src="{{ site.baseurl }}/assets/charts/starting-accessible.html" title="MAIDR exploration of first-period and final mathematics grades" loading="lazy"></iframe>
-<p><a href="https://maidr.ai/docs/CONTROLS.html">About MAIDR and its controls</a>. The written summary and data table remain available above.</p>
 </details>
 
-<p class="chart-links"><a href="https://github.com/justin1540/final_project_IS445/blob/main/story_charts.py">Chart code</a> · <a href="https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/student_performance_part3.ipynb">Analysis notebook</a></p>
-
-## Another subject, a similar caution
-
-The companion Portuguese-language course table shows a larger average-grade difference between the lowest and higher study-time bands: 10.84 in the lowest band and 13.23 in the five-to-ten-hour band. Yet the more-than-ten-hour group again has a slightly lower average, 13.06. These are course records with different sample sizes and potentially different grading practices, not standardized tests of the two subjects. The original documentation reports 382 students in both tables, so this is a useful second perspective rather than an independent replication.
-
-<vegachart schema-url="{{ site.baseurl }}/assets/json/subjects.json" aria-label="Another subject, a similar caution"></vegachart>
-
-<p class="caption">Contextual visualization 2. Created by Yiwen Tu from UCI's mathematics (395 records) and Portuguese-language (649 records) tables. Students can occur in both courses. No student-level merge was performed. Reproducible code and notebook are linked below.</p>
-
-<p class="chart-links"><a href="https://github.com/justin1540/final_project_IS445/blob/main/story_charts.py">Chart code</a> · <a href="https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/student_performance_part3.ipynb">Analysis notebook</a></p>
-
-## What this tells us about studying
-
-This small study supports a careful statement: reported study time and grades are related in these two schools, but hours alone do not explain the results. Earlier performance, past failures, school support, and other circumstances may all be connected to both studying and grades. Because students were not randomly assigned study hours, the charts cannot tell us how many grade points an extra hour would cause. The most useful habit for reading this evidence is the same one the interactive chart encourages: ask who is being compared, how many students are in the group, and what the average hides.
-
 <details markdown="1">
-<summary>Methods and limitations</summary>
+<summary>Accessibility and optional audio</summary>
 
-The article uses the original semicolon-delimited UCI CSVs without dropping records. Group averages are arithmetic means of the recorded grades; the histogram counts course records. No missing-value imputation, student matching, weighting, or causal model is used. The mathematics table has 395 rows and no blank cells. Study-time bands are categories rather than exact durations. Zero grades are preserved as recorded; the CSV alone does not establish why each zero occurred. The study covers two schools, so the results should not be generalized to all students or current school systems.
+Native form controls work with Tab, Space and Enter. The Park section menu is a keyboard alternative to drawing on the map, and the record selector is an alternative to clicking a point. Updated selection counts are announced through a polite live region. Shapes and written labels supplement fur colors. Semantic data tables and CSV download provide alternatives to the graphics. Empty selections are explicit, and charts retain the same filters when resized.
+
+The behavior explorer reads the current selection in text and offers optional tones. The separate MAIDR reference always uses the full-census benchmark and is clearly labeled as such. Both audio features are off by default. MAIDR's third-party JavaScript needs an internet connection; the core explorer bundles its libraries and data. Keyboard, linked values and mobile layout are checked in a browser. Physical braille and VoiceOver listening have not been tested; this is not a claim of full WCAG conformance.
 
 </details>
 
 ## Sources and reproducibility
 
-All three visualizations were created by **Yiwen Tu** from the original UCI tables. [The chart code](https://github.com/justin1540/final_project_IS445/blob/main/story_charts.py) and [the analysis notebook](https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/student_performance_part3.ipynb) reproduce them.
+All maps, charts, calculations and text on this page were created by **Yiwen Tu**. The interactive map is the central visualization; behavior rates and session responses are the two contextual visualizations.
 
-**Dataset:** Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. [Dataset DOI](https://doi.org/10.24432/C5TG7T) · [Documentation](https://archive.ics.uci.edu/dataset/320/student+performance) · [Original ZIP](https://archive.ics.uci.edu/static/public/320/student+performance.zip) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Raw files are unchanged. Calculations and graphics are derived work.
+**Primary data:** The Squirrel Census. *2018 Central Park Squirrel Census — Squirrel Data*, published through [NYC Open Data](https://data.cityofnewyork.us/Environment/2018-Central-Park-Squirrel-Census-Squirrel-Data/vfnx-vebw). [Original CSV](https://data.cityofnewyork.us/api/views/vfnx-vebw/rows.csv?accessType=DOWNLOAD) · [Collection team](https://thesquirrelcensus.squarespace.com/about) · [Bundled collection guide](https://github.com/justin1540/final_project_IS445/blob/main/data/collection_guide.docx).
 
-**Collection context:** Cortez, P., & Silva, A. (2008). *Using data mining to predict secondary school student performance*. School reports and questionnaires from two Portuguese secondary schools, as described in the linked UCI documentation.
+**Map context:** NYC Department of Parks & Recreation, [Parks Properties Map](https://data.cityofnewyork.us/Recreation/Parks-Properties-Map/krz2-j7bn); the Central Park polygon was retrieved from the [NYC Parks GIS service](https://services1.arcgis.com/8cuieNI8NbqQZQVJ/ArcGIS/rest/services/NYC_Parks_Properties_view/FeatureServer/0) on December 6, 2026. The exact polygon used is bundled with the data.
+
+**Reuse:** NYC Open Data lists the squirrel dataset's license as **unspecified**. Its public download and the team's data release support our best-guess use for this attributed educational analysis; we do not claim a CC BY license or unrestricted downstream rights. Source data, third-party software and original project code have separate notices in [SOURCES.md](https://github.com/justin1540/final_project_IS445/blob/main/SOURCES.md).
+
+**Reproduce:** [Analysis notebook](https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/squirrel_exploration.ipynb) · [Python chart code](https://github.com/justin1540/final_project_IS445/blob/main/story_charts.py) · [Interaction code](https://github.com/justin1540/final_project_IS445/blob/main/assets/js/squirrel-explorer.js). The bundled raw CSV is 747,760 bytes (about 0.71 MiB); no large-file hosting or Git LFS is needed.
 
 <div class="buttons">
 {% include elements/button.html link="https://github.com/justin1540/final_project_IS445/tree/main/data" text="The Data" %}
-{% include elements/button.html link="https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/student_performance_part3.ipynb" text="The Analysis" %}
+{% include elements/button.html link="https://github.com/justin1540/final_project_IS445/blob/main/python_notebooks/squirrel_exploration.ipynb" text="The Analysis" %}
 </div>
 
-<p class="caption">Page structure adapted from the <a href="https://github.com/jnaiman/online_cv_public/blob/main/_projects/1_Vega_lite_project.md">course Jekyll template</a>. Charts use Vega, Vega-Lite, and Vega Embed. See the repository for third-party notices.</p>
+<p class="caption">Jekyll collection structure and buttons adapted from the course's <a href="https://github.com/jnaiman/online_cv_public">online_cv_public template</a>. Charts use Altair and Vega-Lite. The optional benchmark explorer uses <a href="https://py.maidr.ai/">MAIDR</a>. Source files and notices are included in the repository.</p>

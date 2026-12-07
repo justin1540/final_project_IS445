@@ -1,5 +1,5 @@
-title: Student Performance | Yiwen Tu
-description: A public data story about study time and course grades.
+title: Meet the Squirrels of Central Park | Yiwen Tu
+description: An interactive field guide to 3,023 Central Park squirrel observations.
 url: https://justin1540.github.io
 baseurl: /final_project_IS445
 repository: justin1540/final_project_IS445
@@ -37,3 +37,7 @@ exclude:
   - scripts
   - huggingface_static
   - build
+  - templates
+  - SOURCES.md
+  - tests
+  - requirements-analysis.txt

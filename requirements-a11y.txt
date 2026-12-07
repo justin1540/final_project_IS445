@@ -1,3 +1,2 @@
-# Build-time only; the deployed app consumes the generated MAIDR HTML.
--r requirements.txt
-maidr==1.29.0
+-r requirements-analysis.txt
+maidr[altair]==1.29.0

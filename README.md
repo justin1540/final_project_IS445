@@ -1,87 +1,53 @@
----
-title: Study time and grades
-emoji: 📚
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-app_port: 7860
-short_description: An interactive education data story by Yiwen Tu
----
+# Meet the Squirrels of Central Park
 
-# Student Performance: Final Project Part 3.1
+**Author: Yiwen Tu · IS445 Final Project**
 
-**Author: Yiwen Tu**
+Explore 3,023 Central Park squirrel sightings through a linked park map, behavior comparison and morning/afternoon response chart. This project replaces the former dataset in this same repository. Previous work remains in Git history.
 
-One public-facing data story, two submission formats:
+- Website: https://justin1540.github.io/final_project_IS445/
+- Course project route: https://justin1540.github.io/final_project_IS445/projects/central-park-squirrels/
+- Existing Hugging Face Space (updated in place): https://huggingface.co/spaces/evantu/student-performance-is445
+- Reproducible notebook: `python_notebooks/squirrel_exploration.ipynb`.
+- Source data, dictionary and collection guide: `data/`; attribution and licensing: `SOURCES.md`.
 
-- Streamlit app for Hugging Face Docker Spaces: `app.py` and `Dockerfile`.
-- Jekyll article: `_projects/student-performance.md`, using the course template's
-  collection format, front matter, `custom_js`, and Data/Analysis buttons.
-- Reproducible notebook: `python_notebooks/student_performance_part3.ipynb`.
-- Shared chart code: `story_charts.py`. Shared prose: `story_content.json`.
-
-## Run Streamlit
-
-Use Python 3.12 or later. Install `requirements.txt`, then run:
+## Run locally
 
 ```sh
 python -m pip install -r requirements.txt
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
-The prebuilt, self-contained chart HTML files load the original bundled data and
-need no external data API. To regenerate chart assets, run the analysis notebook.
+The app uses the prebuilt explorer with bundled data and Vega libraries. No data API, map key or build is needed for the core app. The optional MAIDR benchmark needs internet.
 
-## Run Jekyll
+## Reproduce the analysis and figures
 
-Use Ruby 3.3 or later:
+```sh
+python -m pip install -r requirements-a11y.txt
+python scripts/build_accessible_assets.py
+jupyter notebook python_notebooks/squirrel_exploration.ipynb
+```
+
+Run the notebook from a fresh kernel in order. It includes data provenance, field types, attempted approaches that did not work (commented out), an exploratory plot, an Altair map brush linked to a behavior chart, contextual charts, and methods. The browser application uses the same cleaned rows and definitions.
+
+## Jekyll
 
 ```sh
 bundle install
 bundle exec jekyll serve
 ```
 
-The article path is `/final_project_IS445/projects/student-performance/`.
-The included workflow builds Jekyll and deploys to GitHub Pages on pushes to main.
+The article lives in `_projects/central-park-squirrels.md`, with course-template front matter, `custom_js`, and The Data / The Analysis buttons. The homepage contains the complete article. The former project route redirects to the new article. The existing GitHub Actions workflow publishes Pages on main.
 
-## Accessibility
+## Interactions and access
 
-Both editions include native study-time checkboxes, a reset button, a written
-selection summary announced through a polite live region, and expandable semantic
-data tables. Keyboard and mouse selections share the same chart state; resizing
-preserves filters. Selected bars have a thick outline, and contextual series are
-identified in text and tables as well as by color. Important bar colors meet a
-3:1 contrast target against white.
+- Filter fur color, session, behavior, date, age or location.
+- Drag on the map to select an area; behavior rates, session comparisons and record table update together.
+- Use the Park section menu as a keyboard alternative; choose a record to read the same detail card as a map click.
+- Quick explorations, reset, pagination, selected CSV download and explicit empty results are included.
+- Semantic tables, live selection summaries, visible focus, shapes plus color, and a responsive layout supplement the charts.
+- Selected behavior rates offer optional text/tones. A separate clearly labeled MAIDR reference uses the full-census benchmark. Both sound controls default off.
+- Physical braille and VoiceOver listening are not verified; this is not full WCAG certification.
 
-The first contextual chart also includes an embedded MAIDR explorer. It receives
-eight precomputed group means, so the values it announces match the visible bars.
-The chart-audio permission checkbox is off by default. When enabled, MAIDR's S
-key toggles tones; text, keyboard, review and braille features are also available.
-The explorer remains within the article page.
+## Scope
 
-To regenerate all assets, install `requirements-a11y.txt` and run
-`python scripts/build_accessible_assets.py`. MAIDR is a build-time dependency;
-the published Stlite edition loads the generated HTML. MAIDR's Altair adapter
-loads versioned JavaScript from jsDelivr, requiring an Internet connection.
-
-Guidance: [IS445 Lecture 26](https://uiuc-ischool-dataviz.github.io/fall2026-acg-acu/week14/lecture26.html)
-and [MAIDR](https://py.maidr.ai/), developed by the (x)Ability Design Lab at UIUC.
-Browser tests check keyboard filters, matching chart/text/table values, empty
-selections, mobile layout, and MAIDR exploration. Physical braille hardware and
-VoiceOver listening have not been verified; this is not a full WCAG certification.
-See `DEPLOYMENT.md` for the exact expected URLs and account settings.
-
-## Sources and notices
-
-Data: Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning
-Repository. https://doi.org/10.24432/C5TG7T. License: CC BY 4.0,
-https://creativecommons.org/licenses/by/4.0/. Raw files are unchanged.
-
-The data directory preserves original variable notes and the supplied R matching
-example. The contextual charts are new graphics by Yiwen Tu using the same UCI
-release, not externally copied images. The mathematics and Portuguese cohorts
-overlap and are not treated as independent samples.
-
-Jekyll structure and button include adapted from
-https://github.com/jnaiman/online_cv_public; see `TEMPLATE_LICENSE.md`.
-Vega-family JavaScript libraries retain their original notices.
+One species, one park, a short 2018 census. Fur colors are not species. Dates have morning/late-afternoon precision, with no exact time or animal trajectories. Source rows and zero/false values are retained; missing categorical fields are labeled. Denominators and overlapping behaviors are explicit. See the notebook and SOURCES.md.

@@ -1,0 +1,188 @@
+[
+  {
+    "name": "X",
+    "fieldName": "x",
+    "type": "number",
+    "description": "Longitude coordinate for squirrel sighting point"
+  },
+  {
+    "name": "Y",
+    "fieldName": "y",
+    "type": "number",
+    "description": "Latitude coordinate for squirrel sighting point"
+  },
+  {
+    "name": "Unique Squirrel ID",
+    "fieldName": "unique_squirrel_id",
+    "type": "text",
+    "description": "Identification tag for each squirrel sightings. The tag is comprised of \"Hectare ID\" + \"Shift\" + \"Date\" + \"Hectare Squirrel Number.\""
+  },
+  {
+    "name": "Hectare",
+    "fieldName": "hectare",
+    "type": "text",
+    "description": "ID tag, which is derived from the hectare grid used to divide and count the park area. One axis that runs predominantly north-to-south is numerical (1-42), and the axis that runs predominantly east-to-west is roman characters (A-I). "
+  },
+  {
+    "name": "Shift",
+    "fieldName": "shift",
+    "type": "text",
+    "description": "Value is either \"AM\" or \"PM,\" to communicate whether or not the sighting session occurred in the morning or late afternoon. "
+  },
+  {
+    "name": "Date",
+    "fieldName": "date",
+    "type": "text",
+    "description": "Concatenation of the sighting session day and month."
+  },
+  {
+    "name": "Hectare Squirrel Number",
+    "fieldName": "hectare_squirrel_number",
+    "type": "number",
+    "description": "Number within the chronological sequence of squirrel sightings for a discrete sighting session. "
+  },
+  {
+    "name": "Age",
+    "fieldName": "age",
+    "type": "text",
+    "description": "Value is either \"Adult\" or \"Juvenile.\""
+  },
+  {
+    "name": "Primary Fur Color",
+    "fieldName": "primary_fur_color",
+    "type": "text",
+    "description": "Value is either \"Gray,\" \"Cinnamon\" or \"Black.\""
+  },
+  {
+    "name": "Highlight Fur Color",
+    "fieldName": "highlight_fur_color",
+    "type": "text",
+    "description": "Discrete value or string values comprised of \"Gray,\" \"Cinnamon\" or \"Black.\""
+  },
+  {
+    "name": "Combination of Primary and Highlight Color",
+    "fieldName": "combination_of_primary_and",
+    "type": "text",
+    "description": "A combination of the previous two columns; this column gives the total permutations of primary and highlight colors observed."
+  },
+  {
+    "name": "Color notes",
+    "fieldName": "color_notes",
+    "type": "text",
+    "description": "Sighters occasionally added commentary on the squirrel fur conditions. These notes are provided here."
+  },
+  {
+    "name": "Location",
+    "fieldName": "location",
+    "type": "text",
+    "description": "Value is either \"Ground Plane\" or \"Above Ground.\" Sighters were instructed to indicate the location of where the squirrel was when first sighted."
+  },
+  {
+    "name": "Above Ground Sighter Measurement",
+    "fieldName": "above_ground_sighter",
+    "type": "text",
+    "description": "For squirrel sightings on the ground plane, fields were populated with a value of \u201cFALSE.\u201d"
+  },
+  {
+    "name": "Specific Location",
+    "fieldName": "specific_location",
+    "type": "text",
+    "description": "Sighters occasionally added commentary on the squirrel location. These notes are provided here."
+  },
+  {
+    "name": "Running",
+    "fieldName": "running",
+    "type": "checkbox",
+    "description": "Squirrel was seen running."
+  },
+  {
+    "name": "Chasing",
+    "fieldName": "chasing",
+    "type": "checkbox",
+    "description": "Squirrel was seen chasing another squirrel."
+  },
+  {
+    "name": "Climbing",
+    "fieldName": "climbing",
+    "type": "checkbox",
+    "description": "Squirrel was seen climbing a tree or other environmental landmark."
+  },
+  {
+    "name": "Eating",
+    "fieldName": "eating",
+    "type": "checkbox",
+    "description": "Squirrel was seen eating."
+  },
+  {
+    "name": "Foraging",
+    "fieldName": "foraging",
+    "type": "checkbox",
+    "description": "Squirrel was seen foraging for food."
+  },
+  {
+    "name": "Other Activities",
+    "fieldName": "other_activities",
+    "type": "text",
+    "description": ""
+  },
+  {
+    "name": "Kuks",
+    "fieldName": "kuks",
+    "type": "checkbox",
+    "description": "Squirrel was heard kukking, a chirpy vocal communication used for a variety of reasons."
+  },
+  {
+    "name": "Quaas",
+    "fieldName": "quaas",
+    "type": "checkbox",
+    "description": "Squirrel was heard quaaing, an elongated vocal communication which can indicate the presence of a ground predator such as a dog."
+  },
+  {
+    "name": "Moans",
+    "fieldName": "moans",
+    "type": "checkbox",
+    "description": "Squirrel was heard moaning, a high-pitched vocal communication which can indicate the presence of an air predator such as a hawk."
+  },
+  {
+    "name": "Tail flags",
+    "fieldName": "tail_flags",
+    "type": "checkbox",
+    "description": "Squirrel was seen flagging its tail. Flagging is a whipping motion used to exaggerate squirrel's size and confuse rivals or predators. Looks as if the squirrel is scribbling with tail into the air."
+  },
+  {
+    "name": "Tail twitches",
+    "fieldName": "tail_twitches",
+    "type": "checkbox",
+    "description": "Squirrel was seen twitching its tail. Looks like a wave running through the tail, like a breakdancer doing the arm wave. Often used to communicate interest, curiosity."
+  },
+  {
+    "name": "Approaches",
+    "fieldName": "approaches",
+    "type": "checkbox",
+    "description": "Squirrel was seen approaching human, seeking food."
+  },
+  {
+    "name": "Indifferent",
+    "fieldName": "indifferent",
+    "type": "checkbox",
+    "description": "Squirrel was indifferent to human presence."
+  },
+  {
+    "name": "Runs from",
+    "fieldName": "runs_from",
+    "type": "checkbox",
+    "description": "Squirrel was seen running from humans, seeing them as a threat."
+  },
+  {
+    "name": "Other Interactions",
+    "fieldName": "other_interactions",
+    "type": "text",
+    "description": "Sighter notes on other types of interactions between squirrels and humans."
+  },
+  {
+    "name": "Lat/Long",
+    "fieldName": "geocoded_column",
+    "type": "point",
+    "description": "Latitude and longitude"
+  }
+]

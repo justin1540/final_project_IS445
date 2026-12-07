@@ -1,0 +1,82 @@
+{
+  "url": "http://127.0.0.1:8510/assets/charts/explorer.html",
+  "checks": [
+    {
+      "case": "initial full census",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "black fur preset",
+      "n": 103,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "session plus keyboard-equivalent region",
+      "n": 32,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "keyboard reset",
+      "n": 3023,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "missing fur explicitly retained",
+      "n": 55,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "empty selection",
+      "n": 0,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "date age and location",
+      "n": 26,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "foraging preset",
+      "n": 1435,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "human response preset",
+      "n": 178,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "real map rectangle drives linked charts",
+      "n": 864,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "brush survives mobile resize",
+      "n": 864,
+      "chart_rates_match_source": true
+    },
+    {
+      "case": "clear area",
+      "n": 3023,
+      "chart_rates_match_source": true
+    }
+  ],
+  "csv_download_matches": true,
+  "mouse_point_details": true,
+  "mobile_no_overflow": true,
+  "audio_opt_in": true,
+  "maidr_announcements": [
+    "Recorded behavior is Foraging, Share of all observations (%) is 47.47",
+    "Recorded behavior is Eating, Share of all observations (%) is 25.14",
+    "Recorded behavior is Climbing, Share of all observations (%) is 21.77",
+    "Recorded behavior is Running, Share of all observations (%) is 24.15",
+    "Recorded behavior is Chasing, Share of all observations (%) is 9.23"
+  ],
+  "page_errors": [],
+  "date": "2026-12-06",
+  "fresh_notebook_code_cells": 6,
+  "jekyll_build": "passed",
+  "physical_braille_tested": false,
+  "voiceover_listening_tested": false
+}

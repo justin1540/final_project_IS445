@@ -1,19 +1,17 @@
-# Part 3.1 content checklist
+# Submission checklist
 
-- Compelling title and author Yiwen Tu appear at the top in both formats.
-- One central interactive primary-data visualization with bar selections,
-  linked distribution, summary, past-failure filter, and reset.
-- Two contextual visualizations, both newly created by Yiwen Tu, with original
-  UCI sources and links to chart code and the GitHub-rendered analysis notebook.
-- More than three connected paragraphs written for a general audience.
-- Clear axes, 0-20 grade scales, sequential single-color grade bars, and
-  categorical colors for course/period comparisons.
-- Original CSVs, documented collection context, reuse license, methods and caveats.
-- Jekyll project in `_projects/`, course-format YAML and `custom_js` list,
-  plus The Data and The Analysis buttons.
-- Streamlit article published on a free static Space through Stlite/Pyodide;
-  a conventional Docker edition on port 7860 is also supplied.
-- Public URL verification is recorded in DEPLOYMENT.md after deployment.
+Author: Yiwen Tu.
 
-The PDFs' separate forum/presentation/video submissions are not created or
-submitted by this website package.
+- Dataset provenance, collection methods, license uncertainty, raw size, row/column counts and data types: notebook and SOURCES.md.
+- Bundled original data, guide, dictionary and official park boundary; relative-path loading.
+- Exploratory work, rejected/commented attempts and a simple plot: notebook.
+- Expert dashboard: notebook Altair map interval brush updates the adjacent behavior bars; this is plot-to-plot linking, not only widgets.
+- Contextual data: Parks boundary used; Hectare Data identified for a possible extension.
+- Public central interactive visualization: the park map with linked selection and filters.
+- Two contextual visualizations: behavior rates against the full-census benchmark; morning/afternoon response rates.
+- Public article: title, author, more than three connective paragraphs, definitions, methods, limitations and citations.
+- Course Jekyll collection, custom_js, full article homepage, The Data and The Analysis buttons.
+- Streamlit app and browser runtime use the same source content and shared explorer.
+- Keyboard, text, table and optional audio alternatives; empty selection and small-screen behavior are checked.
+
+No forum post, peer feedback, video or course submission is automatically sent; those course activities are separate from the project source.
